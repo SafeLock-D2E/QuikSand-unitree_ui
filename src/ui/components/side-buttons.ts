@@ -39,6 +39,7 @@ const WAIST_LOCK_SVG = (color: string) => `<svg width="24" height="24" viewBox="
   <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
 </svg>`;
 
+import { t } from '../../i18n/index.js';
 import type { RobotFamily } from '../../api/unitree-cloud';
 
 export type InputSourceKind = 'bt' | 'gamepad';
@@ -92,7 +93,7 @@ export class SettingBar {
     // mid360 toggle, head-lamp brightness). G1 has no equivalents in
     // the Explorer webview so we skip them.
     if (!isG1) {
-      this.radarBtn = this.createBtn('/sprites/icon_radar.png', 'Radar');
+      this.radarBtn = this.createBtn('/sprites/icon_radar.png', t('Radar'));
       this.radarBtn.addEventListener('click', () => {
         this.radarOn = !this.radarOn;
         const img = this.radarBtn.querySelector('img')!;
@@ -101,7 +102,7 @@ export class SettingBar {
       });
       this.container.appendChild(this.radarBtn);
 
-      const lidarBtn = this.createSvgBtn(LIDAR_SVG_ON, 'LiDAR');
+      const lidarBtn = this.createSvgBtn(LIDAR_SVG_ON, t('LiDAR'));
       lidarBtn.addEventListener('click', () => {
         this.lidarOn = !this.lidarOn;
         lidarBtn.innerHTML = this.lidarOn ? LIDAR_SVG_ON : LIDAR_SVG_OFF;
@@ -111,7 +112,7 @@ export class SettingBar {
     }
 
     // Volume button (kept on both families).
-    this.volumeBtn = this.createBtn('/sprites/icon_volume.png', 'Volume');
+    this.volumeBtn = this.createBtn('/sprites/icon_volume.png', t('Volume'));
     this.volumeBtn.addEventListener('click', () => {
       this.toggleSlider(this.volumeBtn, 'Vol', this.volumeLevel, (val) => {
         this.volumeLevel = val;
@@ -123,7 +124,7 @@ export class SettingBar {
     this.container.appendChild(this.volumeBtn);
 
     if (!isG1) {
-      this.lampBtn = this.createBtn('/sprites/icon_lamp.png', 'Light');
+      this.lampBtn = this.createBtn('/sprites/icon_lamp.png', t('Light'));
       this.lampBtn.addEventListener('click', () => {
         this.toggleSlider(this.lampBtn, 'Light', this.lampLevel, (val) => {
           this.lampLevel = val;
@@ -139,7 +140,7 @@ export class SettingBar {
     // (script demarcate_setup_machine_type.sh) with arg "6" (lock) /
     // "5" (unlock) per the decompiled BaseInfoViewModel.kt:570.
     if (isG1 && callbacks.onWaistLockToggle) {
-      this.waistLockBtn = this.createSvgBtn(WAIST_LOCK_SVG('#666'), 'Waist Unlocked');
+      this.waistLockBtn = this.createSvgBtn(WAIST_LOCK_SVG('#666'), t('Waist Unlocked'));
       this.waistLockBtn.addEventListener('click', () => {
         this.waistLocked = !this.waistLocked;
         this.updateWaistLockVisual();
@@ -151,7 +152,7 @@ export class SettingBar {
     // Unified input-source button. Disabled while no BT remote / gamepad is
     // available. Click opens a picker showing every connected source so the
     // user can choose which one drives the robot (mutually exclusive).
-    this.inputSourceBtn = this.createSvgBtn(RELAY_SVG('#444'), 'Input Source');
+    this.inputSourceBtn = this.createSvgBtn(RELAY_SVG('#444'), t('Input Source'));
     this.inputSourceBtn.disabled = true;
     this.inputSourceBtn.style.position = 'relative';
     this.inputSourceBtn.addEventListener('click', () => {
@@ -168,7 +169,7 @@ export class SettingBar {
     if (!this.waistLockBtn) return;
     this.waistLockBtn.innerHTML = WAIST_LOCK_SVG(this.waistLocked ? '#6879e4' : '#666');
     const lbl = document.createElement('span');
-    lbl.textContent = this.waistLocked ? 'Waist Locked' : 'Waist Unlocked';
+    lbl.textContent = this.waistLocked ? t('Waist Locked') : t('Waist Unlocked');
     // createSvgBtn writes a <span> sibling to the <svg>. Replace it.
     const existingLbl = this.waistLockBtn.querySelector('span');
     if (existingLbl) existingLbl.textContent = lbl.textContent;
@@ -208,14 +209,14 @@ export class SettingBar {
 
     let tooltip: string;
     if (!available) {
-      tooltip = 'Connect a BLE remote or plug in a USB/wireless gamepad';
+      tooltip = t('Connect a BLE remote or plug in a USB/wireless gamepad');
     } else if (active) {
       const src = this.inputSources.find(s => s.id === this.activeSourceId);
       tooltip = src
-        ? `Active: ${src.label} — click to switch / disable`
-        : 'Input source active — click to switch';
+        ? t('Active: {0} — click to switch / disable').replace('{0}', src.label)
+        : t('Input source active — click to switch');
     } else {
-      tooltip = `Click to choose remote (${this.inputSources.length} available)`;
+      tooltip = t('Click to choose remote ({0} available)').replace('{0}', String(this.inputSources.length));
     }
     this.inputSourceBtn.title = tooltip;
   }
@@ -277,7 +278,7 @@ export class SettingBar {
 
     if (this.inputSources.length === 0) {
       const empty = document.createElement('div');
-      empty.textContent = 'No remotes available';
+      empty.textContent = t('No remotes available');
       Object.assign(empty.style, { color: '#888', padding: '8px', fontSize: '12px' });
       popup.appendChild(empty);
       return;
@@ -464,7 +465,7 @@ export class EmergencyStop {
 
     const label = document.createElement('span');
     label.className = 'estop-label';
-    label.textContent = 'STOP';
+    label.textContent = t('STOP');
 
     this.container.appendChild(this.arrowEl);
     this.container.appendChild(label);

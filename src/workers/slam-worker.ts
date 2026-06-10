@@ -80,15 +80,15 @@ class SlamProcessor {
       this._outputCount,
     );
 
-    // Read results from heap
+    // Read results from WASM heap via views, then copy once into owned
+    // Float32Arrays so the WASM memory can be reused next call. The
+    // single copy is later eliminated via transfer list on postMessage.
     const buf = this.exports.b.buffer;
     const outputCount = new Int32Array(buf, this._outputCount, 1)[0];
-    const output = new Float32Array(
-      buf.slice(this._output, this._output + outputCount * 12),
-    );
-    const directOutput = new Float32Array(
-      buf.slice(this._directOutput, this._directOutput + numPoints * 12),
-    );
+    const outputView = new Float32Array(buf, this._output, outputCount * 3);
+    const directView = new Float32Array(buf, this._directOutput, numPoints * 3);
+    const output = new Float32Array(outputView);
+    const directOutput = new Float32Array(directView);
 
     return { output, directOutput, outputCount, directCount: numPoints };
   }
@@ -145,7 +145,12 @@ self.addEventListener('message', (e: MessageEvent) => {
       d.zmin as number, d.zmax as number,
       new Uint8Array(d.data as ArrayBuffer),
     );
-    self.postMessage({ type: 'newMap', data: result });
+    // Transfer output buffers to the main thread (zero-copy). The worker
+    // never accesses result.output / result.directOutput after this call.
+    const transfer: ArrayBuffer[] = [];
+    if (result.output.buffer) transfer.push(result.output.buffer as ArrayBuffer);
+    if (result.directOutput.buffer) transfer.push(result.directOutput.buffer as ArrayBuffer);
+    self.postMessage({ type: 'newMap', data: result }, { transfer });
 
   } else if (msg.type === 'preview' || msg.type === 'navigation-path') {
     // PointCloud2 format (ROS2): {width, height, fields, point_step, data: ArrayBuffer}
@@ -166,6 +171,6 @@ self.addEventListener('message', (e: MessageEvent) => {
       positions[i * 3 + 1] = view.getFloat32(i * pointStep + fields[1].offset, true);
       positions[i * 3 + 2] = view.getFloat32(i * pointStep + fields[2].offset, true);
     }
-    self.postMessage({ type: msg.type, data: { points: positions } });
+    self.postMessage({ type: msg.type, data: { points: positions } }, { transfer: [positions.buffer as ArrayBuffer] });
   }
 });

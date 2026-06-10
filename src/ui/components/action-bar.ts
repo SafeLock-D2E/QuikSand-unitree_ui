@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import { SPORT_CMD } from '../../protocol/topics';
 import { cloudApi, type RobotFamily } from '../../api/unitree-cloud';
 
@@ -228,7 +229,7 @@ export class ActionBar {
           <line x1="7" y1="12" x2="17" y2="12" stroke="rgba(255,255,255,0.6)" stroke-width="2" stroke-linecap="round"/>
         </svg>
       </div>
-      <span>Add</span>
+      <span>${t('Add')}</span>
     `;
     addBtn.addEventListener('click', (e) => {
       if (this.hasDragged) { e.preventDefault(); return; }
@@ -282,13 +283,13 @@ export class ActionBar {
 
     const header = document.createElement('div');
     header.className = 'action-popup-header';
-    header.innerHTML = `<span class="action-popup-title">All</span>`;
+    header.innerHTML = `<span class="action-popup-title">${t('All')}</span>`;
     const editBtn = document.createElement('button');
     editBtn.className = 'action-popup-edit-btn';
-    editBtn.textContent = 'Edit';
+    editBtn.textContent = t('Edit');
     editBtn.addEventListener('click', () => {
       this.editing = !this.editing;
-      editBtn.textContent = this.editing ? 'Done' : 'Edit';
+      editBtn.textContent = this.editing ? t('Done') : t('Edit');
       this.rebuildPopupGrid();
     });
     header.appendChild(editBtn);
@@ -297,7 +298,7 @@ export class ActionBar {
     // Action section
     const actionSection = document.createElement('div');
     actionSection.className = 'action-popup-section';
-    actionSection.innerHTML = '<div class="action-popup-section-title">Action</div>';
+    actionSection.innerHTML = `<div class="action-popup-section-title">${t('Action')}</div>`;
     const actionGrid = document.createElement('div');
     actionGrid.className = 'action-popup-grid';
     actionGrid.id = 'popup-action-grid';
@@ -307,7 +308,7 @@ export class ActionBar {
     // Mode section
     const modeSection = document.createElement('div');
     modeSection.className = 'action-popup-section';
-    modeSection.innerHTML = '<div class="action-popup-section-title">Mode</div>';
+    modeSection.innerHTML = `<div class="action-popup-section-title">${t('Mode')}</div>`;
     const modeGrid = document.createElement('div');
     modeGrid.className = 'action-popup-grid';
     modeGrid.id = 'popup-mode-grid';
@@ -402,7 +403,7 @@ export class ActionBar {
     // Switch to edit mode
     this.editing = true;
     const editBtn = this.popup?.querySelector('.action-popup-edit-btn') as HTMLButtonElement;
-    if (editBtn) editBtn.textContent = 'Done';
+    if (editBtn) editBtn.textContent = t('Done');
     this.rebuildPopupGrid();
   }
 

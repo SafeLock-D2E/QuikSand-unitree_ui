@@ -45,6 +45,12 @@ export class SlamScene {
   private filteredPoints: THREE.Points;
   private laserPoints: THREE.Points;
 
+  // rAF-batched pending data — only the latest update per frame is applied
+  private pendingFilteredData: Float32Array | null = null;
+  private pendingLaserData: Float32Array | null = null;
+  private filteredBsCounter = 0;
+  private static readonly BS_INTERVAL = 4;
+
   // Robot marker (Go2 model group)
   private robotMarker: THREE.Group;
   robotVisible = false;
@@ -85,7 +91,7 @@ export class SlamScene {
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    this.renderer.setPixelRatio(window.devicePixelRatio);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setClearColor(theme().colors.background);
 
     this.scene = new THREE.Scene();
@@ -167,23 +173,66 @@ export class SlamScene {
 
   // ── Point Cloud ──
 
+  /** Store latest positions reference; applied once per frame in animate(). */
   updatePointCloud(positions: Float32Array): void {
-    const geo = this.filteredPoints.geometry;
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geo.computeBoundingSphere();
+    this.pendingFilteredData = positions;
   }
 
+  /** Store latest laser scan reference; applied once per frame in animate(). */
   updateLaserCloud(positions: Float32Array): void {
+    this.pendingLaserData = positions;
+  }
+
+  private applyPendingFilteredUpdate(): void {
+    if (!this.pendingFilteredData) return;
+    const geo = this.filteredPoints.geometry;
+    const positions = this.pendingFilteredData;
+    const existing = geo.getAttribute('position') as THREE.Float32BufferAttribute | null;
+    if (existing && existing.array.length === positions.length) {
+      (existing.array as Float32Array).set(positions);
+      existing.needsUpdate = true;
+    } else {
+      if (existing) geo.deleteAttribute('position');
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    }
+    this.filteredBsCounter++;
+    if (this.filteredBsCounter >= SlamScene.BS_INTERVAL) {
+      geo.computeBoundingSphere();
+      this.filteredBsCounter = 0;
+    }
+    this.pendingFilteredData = null;
+  }
+
+  private applyPendingLaserUpdate(): void {
+    if (!this.pendingLaserData) return;
     const geo = this.laserPoints.geometry;
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    const positions = this.pendingLaserData;
+    const existing = geo.getAttribute('position') as THREE.Float32BufferAttribute | null;
+    if (existing && existing.array.length === positions.length) {
+      (existing.array as Float32Array).set(positions);
+      existing.needsUpdate = true;
+    } else {
+      if (existing) geo.deleteAttribute('position');
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    }
     geo.computeBoundingSphere();
+    this.pendingLaserData = null;
   }
 
   clearPointCloud(): void {
+    this.pendingFilteredData = null;
+    this.pendingLaserData = null;
     this.filteredPoints.geometry.dispose();
     this.filteredPoints.geometry = new THREE.BufferGeometry();
     this.laserPoints.geometry.dispose();
     this.laserPoints.geometry = new THREE.BufferGeometry();
+  }
+
+  /** Return the current accumulated point cloud positions for PCD export. */
+  getFilteredPositions(): Float32Array | null {
+    const attr = this.filteredPoints.geometry.getAttribute('position') as THREE.Float32BufferAttribute | null;
+    if (!attr || attr.count === 0) return null;
+    return new Float32Array(attr.array);
   }
 
   /** Clear all visualization: point clouds, trace, markers, PCD */
@@ -604,6 +653,10 @@ export class SlamScene {
 
   private animate(): void {
     this.animId = requestAnimationFrame(() => this.animate());
+
+    // Apply latest point cloud updates once per frame (rAF batched)
+    this.applyPendingFilteredUpdate();
+    this.applyPendingLaserUpdate();
 
     // Smoothly chase the latest odom-driven target every frame. Running this
     // at render rate (60 Hz) absorbs the per-sample jitter from the SLAM pose

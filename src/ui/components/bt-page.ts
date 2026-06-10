@@ -4,6 +4,7 @@
  * Scan / Connect / Disconnect / WiFi-config controls.
  */
 
+import { t } from '../../i18n/index.js';
 import { btBackend } from '../../api/bt-backend';
 import { getCachedAesKey, setCachedAesKey } from '../../api/aes-key-derive';
 import { makeCopyButton } from './copy-button';
@@ -101,7 +102,7 @@ export class BtPage {
     backBtn.addEventListener('click', () => this.onBack());
     header.appendChild(backBtn);
     const title = document.createElement('h2');
-    title.textContent = 'Bluetooth';
+    title.textContent = t('Bluetooth');
     header.appendChild(title);
     this.container.appendChild(header);
 
@@ -225,7 +226,7 @@ export class BtPage {
     this.content.appendChild(adapterSec);
 
     // Connected Devices section (Robot + Remote unified)
-    const devicesSec = this.section('Connected Devices');
+    const devicesSec = this.section(t('Connected Devices'));
     this.robotBody = document.createElement('div');
     this.remoteBody = document.createElement('div');
     devicesSec.appendChild(this.robotBody);
@@ -233,7 +234,7 @@ export class BtPage {
     // Placeholder shown if neither is connected
     this.emptyPlaceholder = document.createElement('div');
     this.emptyPlaceholder.style.cssText = 'font-size:12px;color:#666;padding:2px 0;';
-    this.emptyPlaceholder.textContent = 'No devices connected';
+    this.emptyPlaceholder.textContent = t('No devices connected');
     devicesSec.appendChild(this.emptyPlaceholder);
     this.content.appendChild(devicesSec);
 
@@ -241,11 +242,11 @@ export class BtPage {
     const scanSec = this.section('Scan');
     const scanBtnRow = document.createElement('div');
     scanBtnRow.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:8px;';
-    const scanBtn = this.button('Scan', async () => {
+    const scanBtn = this.button(t('Scan'), async () => {
       scanBtn.disabled = true;
-      scanBtn.textContent = 'Scanning...';
+      scanBtn.textContent = t('Scanning...');
       scanBtn.style.opacity = '0.6';
-      this.resultsDiv!.innerHTML = '<div style="color:#888;font-size:12px;padding:6px 2px;">Scanning...</div>';
+      this.resultsDiv!.innerHTML = `<div style="color:#888;font-size:12px;padding:6px 2px;">${t('Scanning...')}</div>`;
       try {
         const data = await this.fetchJSON<ScanResult>('/scan?timeout=8');
         this.renderScanResults(data);
@@ -253,7 +254,7 @@ export class BtPage {
         this.resultsDiv!.innerHTML = `<div style="color:#ef5350;font-size:12px;">Scan failed: ${this.esc(e instanceof Error ? e.message : String(e))}</div>`;
       }
       scanBtn.disabled = false;
-      scanBtn.textContent = 'Scan';
+      scanBtn.textContent = t('Scan');
       scanBtn.style.opacity = '1';
     }, 'secondary');
     scanBtnRow.appendChild(scanBtn);
@@ -279,7 +280,7 @@ export class BtPage {
       this.updateAdapterSection(adapters.adapters, adapters.current);
       this.updateScanRowStates();
     } catch {
-      if (this.robotBody) this.robotBody.innerHTML = '<div style="color:#ef5350;font-size:12px;">BLE server not reachable.</div>';
+      if (this.robotBody) this.robotBody.innerHTML = `<div style="color:#ef5350;font-size:12px;">${t('BLE server not reachable.')}</div>`;
       if (this.remoteBody) this.remoteBody.innerHTML = '';
       if (this.adapterBody) this.adapterBody.innerHTML = '';
     }
@@ -295,7 +296,7 @@ export class BtPage {
     if (adapters.length === 0) {
       const msg = document.createElement('div');
       msg.style.cssText = 'font-size:12px;color:#666;';
-      msg.textContent = 'No Bluetooth adapters found';
+      msg.textContent = t('No Bluetooth adapters found');
       this.adapterBody.appendChild(msg);
       return;
     }
@@ -369,7 +370,7 @@ export class BtPage {
     // Robot header
     const subHeader = document.createElement('div');
     subHeader.style.cssText = 'font-size:10px;font-weight:600;color:#4fc3f7;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;';
-    subHeader.textContent = 'Robot';
+    subHeader.textContent = t('Robot');
     this.robotBody.appendChild(subHeader);
 
     const info = document.createElement('div');
@@ -388,7 +389,7 @@ export class BtPage {
     // Use cached values for an instant render, then fall through to fetch.
     const cached = robotPanelCache.get(currentAddr) || {};
     if (!cached.info) {
-      infoRows.innerHTML = '<div>Loading robot info...</div>';
+      infoRows.innerHTML = `<div>${t('Loading robot info...')}</div>`;
     }
 
     // /info gives us the V1/V2 transport label; /v3/* tells us whether the
@@ -434,7 +435,7 @@ export class BtPage {
       robotPanelCache.set(currentAddr, { ...(robotPanelCache.get(currentAddr) || {}), info: rInfo });
       renderInfoRows(rInfo);
     }).catch(() => {
-      if (!cached.info) infoRows.innerHTML = '<div style="color:#888;">Info unavailable</div>';
+      if (!cached.info) infoRows.innerHTML = `<div style="color:#888;">${t('Info unavailable')}</div>`;
     });
 
     // V3 info (G1 firmware 1.5.1+ only — see docs/bluetooth-v3.md). Per
@@ -453,7 +454,7 @@ export class BtPage {
     const v3Rows = document.createElement('div');
     v3Rows.style.cssText = 'font-size:11px;color:#888;margin-bottom:10px;font-family:monospace;line-height:1.6;';
     if (probeV3 && !cached.v3Ver && !cached.v3Gcm) {
-      v3Rows.innerHTML = '<div style="color:#666;">V3 (loading…)</div>';
+      v3Rows.innerHTML = `<div style="color:#666;">${t('V3 (loading…)')}</div>`;
     }
     if (probeV3) this.robotBody.appendChild(v3Rows);
 
@@ -520,7 +521,7 @@ export class BtPage {
     // wire the form to listen so it disables/enables in real time.
     const wifiHeader = document.createElement('div');
     wifiHeader.style.cssText = 'font-size:10px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:1px;margin:8px 0 6px;';
-    wifiHeader.textContent = 'WiFi Configuration';
+    wifiHeader.textContent = t('WiFi Configuration');
     this.robotBody.appendChild(wifiHeader);
 
     // Mode toggle
@@ -534,8 +535,8 @@ export class BtPage {
       btn.className = `bt-mode-btn${active ? ' bt-mode-btn-active' : ''}`;
       btn.style.cssText = 'flex:1;padding:6px 4px;border:none;cursor:pointer;font-size:11px;font-weight:600;';
     };
-    applyMode(staBtn, true); staBtn.textContent = 'STA';
-    applyMode(apBtn, false); apBtn.textContent = 'AP';
+    applyMode(staBtn, true); staBtn.textContent = t('STA');
+    applyMode(apBtn, false); apBtn.textContent = t('AP');
     staBtn.addEventListener('click', () => { apMode = false; applyMode(staBtn, true); applyMode(apBtn, false); });
     apBtn.addEventListener('click', () => { apMode = true; applyMode(apBtn, true); applyMode(staBtn, false); });
     modeWrap.appendChild(staBtn);
@@ -563,19 +564,19 @@ export class BtPage {
 
     const applyRow = document.createElement('div');
     applyRow.style.cssText = 'display:flex;gap:6px;margin-top:6px;';
-    const applyBtn = this.button('Apply WiFi', async () => {
+    const applyBtn = this.button(t('Apply WiFi'), async () => {
       const ssid = ssidInput.input.value.trim();
-      if (!ssid) { wifiStatus.textContent = 'SSID required'; wifiStatus.style.color = '#ef5350'; return; }
+      if (!ssid) { wifiStatus.textContent = t('SSID required'); wifiStatus.style.color = '#ef5350'; return; }
       applyBtn.disabled = true;
-      applyBtn.textContent = 'Applying...';
-      wifiStatus.textContent = 'Sending...';
+      applyBtn.textContent = t('Applying...');
+      wifiStatus.textContent = t('Sending...');
       wifiStatus.style.color = '#4fc3f7';
       // Send phase covers the four GCM-acked ops (TYPE/SSID/PWD/COUNTRY)
       // — typically <4 s. After that the backend waits up to 40 s for the
       // robot's op-0x08 ready push, so flip the label so the user knows
       // we're now waiting on the robot, not the link.
       const awaitTimer = window.setTimeout(() => {
-        wifiStatus.textContent = 'Awaiting connection...';
+        wifiStatus.textContent = t('Awaiting connection...');
       }, 4000);
       try {
         const resp = await this.fetchJSON<{ success: boolean; details: Record<string, boolean>; error: string | null }>('/wifi', {
@@ -584,7 +585,7 @@ export class BtPage {
           body: JSON.stringify({ ssid, password: pwdInput.input.value, ap_mode: apMode, country: countrySelect.select.value }),
         }, 60000);
         if (resp.success) {
-          wifiStatus.textContent = 'WiFi configured';
+          wifiStatus.textContent = t('WiFi configured');
           wifiStatus.style.color = '#66bb6a';
         } else if (resp.error) {
           // The backend already mapped the failed step + result code to a
@@ -604,7 +605,7 @@ export class BtPage {
             .filter(([, v]) => v === false)
             .map(([k]) => stepLabels[k] || k)
             .join(', ');
-          wifiStatus.textContent = failed ? `Failed at: ${failed}` : 'Failed';
+          wifiStatus.textContent = failed ? t('Failed at: {0}').replace('{0}', failed) : t('Failed');
           wifiStatus.style.color = '#ff9800';
         }
       } catch (e) {
@@ -613,12 +614,12 @@ export class BtPage {
       } finally {
         clearTimeout(awaitTimer);
         applyBtn.disabled = false;
-        applyBtn.textContent = 'Apply WiFi';
+        applyBtn.textContent = t('Apply WiFi');
       }
     });
     applyBtn.style.cssText += 'flex:1;padding:6px 10px;';
 
-    const disc = this.button('Disconnect', async () => {
+    const disc = this.button(t('Disconnect'), async () => {
       disc.disabled = true;
       try { await this.fetchJSON('/disconnect', { method: 'POST' }); } catch {}
       this.refreshStatus();
@@ -701,7 +702,7 @@ export class BtPage {
 
     const lbl = document.createElement('div');
     lbl.style.cssText = 'font-size:11px;color:#666;margin-bottom:6px;';
-    lbl.textContent = 'AES-128 Key (required to unlock WiFi / SN / AP MAC)';
+    lbl.textContent = t('AES-128 Key (required to unlock WiFi / SN / AP MAC)');
     wrap.appendChild(lbl);
 
     const row = document.createElement('div');
@@ -710,7 +711,7 @@ export class BtPage {
     input.type = 'text';
     input.spellcheck = false;
     input.autocomplete = 'off';
-    input.placeholder = '32 hex characters';
+    input.placeholder = t('32 hex characters');
     input.className = 'bt-field';
     input.style.cssText = 'flex:1;padding:6px 8px;font-family:monospace;font-size:11px;border-radius:4px;box-sizing:border-box;';
     row.appendChild(input);
@@ -747,10 +748,10 @@ export class BtPage {
       const v = input.value.trim();
       const ready = /^[0-9a-fA-F]{32}$/.test(v);
       if (ready) {
-        status.textContent = '✓ ready';
+        status.textContent = t('✓ ready');
         status.style.color = '#66bb6a';
       } else if (v.length === 0) {
-        status.textContent = 'paste key';
+        status.textContent = t('paste key');
         status.style.color = '#888';
       } else {
         status.textContent = `${v.length}/32`;
@@ -774,7 +775,7 @@ export class BtPage {
               }
               const body = await resp.json().catch(() => ({} as { armed?: boolean }));
               if (body.armed) {
-                status.textContent = '✓ key armed';
+                status.textContent = t('✓ key armed');
                 status.style.color = '#66bb6a';
                 // Handshake confirmed — /info will now resolve SN/MAC on
                 // the first try. refreshInfo() updates the SN/MAC rows
@@ -785,7 +786,7 @@ export class BtPage {
                 // complete (likely raced ahead of /connect, or robot
                 // didn't reply). One automatic retry: poll /info a few
                 // times — the connect flow may finish armed soon after.
-                status.textContent = '… arming key';
+                status.textContent = t('… arming key');
                 status.style.color = '#ff9800';
                 for (let attempt = 0; attempt < 4; attempt++) {
                   await new Promise(r => setTimeout(r, 1500));
@@ -794,14 +795,14 @@ export class BtPage {
                     if (info.ap_mac) {
                       // /info returning AP MAC proves the GCM path is
                       // working now (F1 fallback never populates MAC).
-                      status.textContent = '✓ key armed';
+                      status.textContent = t('✓ key armed');
                       status.style.color = '#66bb6a';
                       this.renderInfoRowsCb?.(info);
                       return;
                     }
                   } catch { /* keep retrying */ }
                 }
-                status.textContent = 'key not armed — try reconnect';
+                status.textContent = t('key not armed — try reconnect');
                 status.style.color = '#e57373';
               }
             } catch (e) {
@@ -901,7 +902,7 @@ export class BtPage {
     wrap.style.cssText = 'margin-bottom:6px;';
     const lbl = document.createElement('label');
     lbl.style.cssText = 'display:block;font-size:10px;color:#666;margin-bottom:2px;';
-    lbl.textContent = 'Region';
+    lbl.textContent = t('Region');
     wrap.appendChild(lbl);
     const select = document.createElement('select');
     select.className = 'bt-field';
@@ -1039,7 +1040,7 @@ export class BtPage {
     this.remoteBody.appendChild(note);
 
     // Disconnect
-    const disc = this.button('Disconnect Remote', async () => {
+    const disc = this.button(t('Disconnect Remote'), async () => {
       disc.disabled = true;
       this.stopRemoteStream();
       try { await this.fetchJSON('/remote/disconnect', { method: 'POST' }); } catch {}
@@ -1144,10 +1145,10 @@ export class BtPage {
       if (isConnected) {
         const tag = document.createElement('span');
         tag.style.cssText = 'font-size:10px;color:#66bb6a;padding:4px 8px;background:rgba(102,187,106,0.1);border-radius:4px;flex-shrink:0;';
-        tag.textContent = 'Connected';
+        tag.textContent = t('Connected');
         actionCell.appendChild(tag);
       } else {
-        const btn = this.button('Connect', () => this.handleConnect(row, type, addr, btn));
+        const btn = this.button(t('Connect'), () => this.handleConnect(row, type, addr, btn));
         btn.style.cssText += 'padding:4px 0;font-size:11px;width:80px;flex-shrink:0;display:flex;align-items:center;justify-content:center;min-height:26px;';
         actionCell.appendChild(btn);
       }
@@ -1210,7 +1211,7 @@ export class BtPage {
     } else {
       btn.disabled = false;
       btn.style.cursor = 'pointer';
-      btn.textContent = 'Connect';
+      btn.textContent = t('Connect');
     }
   }
 

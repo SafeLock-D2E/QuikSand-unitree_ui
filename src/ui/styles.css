@@ -583,14 +583,14 @@ html[data-theme="light"] .auth-tab.active {
   position: absolute;
   top: 56px;
   left: 12px;
-  width: 385px;
-  height: 260px;
+  width: clamp(180px, 25vw, 385px);
+  aspect-ratio: 385 / 260;
   background: #282828;
   border-radius: 8px;
   overflow: hidden;
   z-index: 25;
   cursor: grab;
-  transition: width 0.3s, height 0.3s;
+  transition: width 0.3s ease;
   touch-action: none;
 }
 
@@ -599,8 +599,7 @@ html[data-theme="light"] .auth-tab.active {
 }
 
 .pip-camera.pip-expanded {
-  width: 400px;
-  height: 270px;
+  width: clamp(200px, 28vw, 420px);
 }
 
 .pip-camera video {
@@ -630,7 +629,7 @@ html[data-theme="light"] .auth-tab.active {
   right: 0;
   display: flex;
   align-items: flex-end;
-  padding: 0 24px 15px 24px;
+  padding: 0 24px 30px 24px;
   z-index: 15;
   pointer-events: none;
 }

@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import { SlamScene, type ClickMode } from '../scene/slam-scene';
 import { RTC_TOPIC } from '../../protocol/topics';
 import SlamWorker from '../../workers/slam-worker?worker';
@@ -278,12 +279,12 @@ export class MappingPage {
 
     // Theme toggle — same behaviour as NavBar.
     this.themeIconWrap.addEventListener('click', () => theme().toggle());
-    const renderTheme = (t: 'dark' | 'light'): void => {
-      this.themeIconWrap.innerHTML = t === 'dark' ? MOON_SVG : SUN_SVG;
-      this.themeIconWrap.title = t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+    const renderTheme = (th: 'dark' | 'light'): void => {
+      this.themeIconWrap.innerHTML = th === 'dark' ? MOON_SVG : SUN_SVG;
+      this.themeIconWrap.title = th === 'dark' ? t('Switch to light theme') : t('Switch to dark theme');
     };
     renderTheme(theme().theme);
-    this.unsubTheme = theme().onChange((t) => renderTheme(t));
+    this.unsubTheme = theme().onChange((th) => renderTheme(th));
 
     // BT icon — passive status indicator (matches the floating one).
     // BT controls live on the landing-page Bluetooth tile.
@@ -383,7 +384,7 @@ export class MappingPage {
       // ── Create New ──
       const createLabel = document.createElement('div');
       createLabel.className = 'mapping-subsection-title';
-      createLabel.textContent = 'Create New';
+      createLabel.textContent = t('Create New');
       body.appendChild(createLabel);
 
       const row = document.createElement('div');
@@ -402,6 +403,10 @@ export class MappingPage {
         this.setState('mapping');
       }));
       row.appendChild(this.btn('Stop & Save', 'mapping-btn-stop', () => {
+        if (!this.pendingNewMapId) {
+          this.pendingNewMapId = MappingPage.generateMapId();
+          this.addLog(`Auto-generated map ID: ${this.pendingNewMapId}`);
+        }
         this.sendCmd('mapping/stop');
         this.setState('idle');
       }));
@@ -413,11 +418,11 @@ export class MappingPage {
       savedHeader.style.marginTop = '10px';
       const savedLabel = document.createElement('div');
       savedLabel.className = 'mapping-subsection-title';
-      savedLabel.textContent = 'Saved Maps';
+      savedLabel.textContent = t('Saved Maps');
       savedHeader.appendChild(savedLabel);
       const importBtn = document.createElement('button');
       importBtn.className = 'mapping-btn mapping-btn-sm';
-      importBtn.textContent = 'Import .zip';
+      importBtn.textContent = t('Import .zip');
       importBtn.addEventListener('click', () => this.importMapZip());
       savedHeader.appendChild(importBtn);
       body.appendChild(savedHeader);
@@ -438,7 +443,7 @@ export class MappingPage {
     this.locSection = this.buildSection('Step 2: Localization', (body) => {
       this.locHint = document.createElement('div');
       this.locHint.className = 'mapping-hint';
-      this.locHint.textContent = 'Create or load a map first';
+      this.locHint.textContent = t('Create or load a map first');
       body.appendChild(this.locHint);
 
       // Status feedback
@@ -482,7 +487,7 @@ export class MappingPage {
     this.navSection = this.buildSection('Step 3: Navigation', (body) => {
       this.navHint = document.createElement('div');
       this.navHint.className = 'mapping-hint';
-      this.navHint.textContent = 'Localize the robot first';
+      this.navHint.textContent = t('Localize the robot first');
       body.appendChild(this.navHint);
 
       // Start/Stop Navigation toggle
@@ -567,7 +572,7 @@ export class MappingPage {
       // Patrol limits sub-panel (per-segment / total / charge time, in seconds)
       const limitsLabel = document.createElement('div');
       limitsLabel.className = 'mapping-subsection-title';
-      limitsLabel.textContent = 'Limits';
+      limitsLabel.textContent = t('Limits');
       limitsLabel.style.marginTop = '10px';
       this.patrolPanel.appendChild(limitsLabel);
 
@@ -733,7 +738,7 @@ export class MappingPage {
       plateLabelLine.className = 'mapping-cmd-labelline';
       const plateLbl = document.createElement('label');
       plateLbl.className = 'mapping-cmd-label';
-      plateLbl.textContent = 'Plate distance (m)';
+      plateLbl.textContent = t('Plate distance (m)');
       plateLabelLine.appendChild(plateLbl);
       plateLabelLine.appendChild(this.mkInfoBtn(
         'Detection-distance threshold for the dock plate (default 0.47 m). The autocharge module only attempts plate detection when within this distance of the dock pose. Increase for more tolerant initial alignment, decrease for stricter behaviour.',
@@ -781,7 +786,7 @@ export class MappingPage {
       disableLabelLine.className = 'mapping-cmd-labelline';
       const disableLbl = document.createElement('label');
       disableLbl.className = 'mapping-cmd-label';
-      disableLbl.textContent = 'Disable during patrol';
+      disableLbl.textContent = t('Disable during patrol');
       disableLabelLine.appendChild(disableLbl);
       disableLabelLine.appendChild(this.mkInfoBtn(
         'Stops the patrol module from auto-docking when battery is low. Sends bms_soc_limit/0/100 + charge_time_limit/0 + autocharge/stop. Reset Patrol Config in the Patrol panel restores firmware defaults.',
@@ -819,7 +824,7 @@ export class MappingPage {
     sidebar.appendChild(this.buildSection('Send Command', (body) => {
       const tplLabel = document.createElement('label');
       tplLabel.className = 'mapping-cmd-label';
-      tplLabel.textContent = 'Template';
+      tplLabel.textContent = t('Template');
       body.appendChild(tplLabel);
 
       const tplSelect = document.createElement('select');
@@ -844,12 +849,12 @@ export class MappingPage {
 
       const cmdLabel = document.createElement('label');
       cmdLabel.className = 'mapping-cmd-label';
-      cmdLabel.textContent = 'Command (editable)';
+      cmdLabel.textContent = t('Command (editable)');
       body.appendChild(cmdLabel);
 
       const cmdInput = document.createElement('textarea');
       cmdInput.className = 'mapping-input mapping-cmd-payload';
-      cmdInput.placeholder = 'mapping/start';
+      cmdInput.placeholder = t('mapping/start');
       cmdInput.rows = 2;
       body.appendChild(cmdInput);
 
@@ -1582,7 +1587,7 @@ export class MappingPage {
         // Reflect the active-localization UI: hide Start, show Stop.
         this.locStartBtn.style.display = 'none';
         this.locAbortBtn.style.display = '';
-        this.locAbortBtn.textContent = 'Stop Localization';
+        this.locAbortBtn.textContent = t('Stop Localization');
         this.setLocStatus('Localized', '#42CF55');
 
         this.updateFlowGating();
@@ -1728,7 +1733,7 @@ export class MappingPage {
       // Update localization UI
       this.locStartBtn.style.display = 'none';
       this.locAbortBtn.style.display = '';
-      this.locAbortBtn.textContent = 'Stop Localization';
+      this.locAbortBtn.textContent = t('Stop Localization');
       this.setLocStatus('Localized', '#42CF55');
       this.showNotification('Localization successful - robot visible on map', '#42CF55');
       this.updateFlowGating();
@@ -1855,19 +1860,19 @@ export class MappingPage {
 
     if (msg.includes('patrol/pause/success')) {
       this.patrolPaused = true;
-      this.patrolPauseBtn.textContent = 'Resume';
+      this.patrolPauseBtn.textContent = t('Resume');
       this.patrolPauseBtn.classList.remove('mapping-btn-warn');
       this.patrolPauseBtn.classList.add('mapping-btn-start');
     }
     if (msg.includes('patrol/go/success')) {
       this.patrolPaused = false;
-      this.patrolPauseBtn.textContent = 'Pause';
+      this.patrolPauseBtn.textContent = t('Pause');
       this.patrolPauseBtn.classList.remove('mapping-btn-start');
       this.patrolPauseBtn.classList.add('mapping-btn-warn');
     }
     if (msg.includes('patrol/stop/success') || msg.includes('patrol/state_transition/FINISHED')) {
       this.patrolPaused = false;
-      this.patrolPauseBtn.textContent = 'Pause';
+      this.patrolPauseBtn.textContent = t('Pause');
       this.patrolPauseBtn.classList.remove('mapping-btn-start');
       this.patrolPauseBtn.classList.add('mapping-btn-warn');
       // Firmware stops the navigation module along with patrol — sync our
@@ -2008,16 +2013,18 @@ export class MappingPage {
         this.pendingSaveTimer = null;
         if (this.pendingSaveAfterStop) {
           this.pendingSaveAfterStop = false;
-          this.addLog('Save aborted: set_map_id never confirmed (5s timeout)');
+          this.addLog('Save aborted: set_map_id never confirmed (10s timeout)');
           this.showNotification('Failed to save: robot did not confirm map ID', '#FF3D3D');
         }
-      }, 5000);
+      }, 10000);
     }
 
     // set_map_id confirmation → trigger save with our minted ID.
-    // The robot's success message is exactly "common/set_map_id/success"; the
-    // word "success" never appears inside a base64 ID, so this match is safe.
-    if (this.pendingSaveAfterStop && msg.includes('common/set_map_id/success')) {
+    // Robot may respond with "common/set_map_id/success" or simply echo the
+    // command back as "common/set_map_id/<id>". Both mean success.
+    const setMapIdOk = msg.includes('common/set_map_id/success')
+      || (!!this.pendingNewMapId && msg.includes(`common/set_map_id/${this.pendingNewMapId}`));
+    if (this.pendingSaveAfterStop && setMapIdOk) {
       this.pendingSaveAfterStop = false;
       if (this.pendingSaveTimer !== null) { clearTimeout(this.pendingSaveTimer); this.pendingSaveTimer = null; }
       this.currentMapId = this.pendingNewMapId;
@@ -2040,6 +2047,12 @@ export class MappingPage {
 
   private handleCloudWorld(data: unknown): void {
     if (!this.slamWorker || !this.workerReady) return;
+
+    // Throttle to ~20 Hz to match odom rate. The WASM dedup is cumulative
+    // so skipping intermediate messages loses no data.
+    const now = performance.now();
+    if (now - this.lastCloudWorldTime < MappingPage.CLOUD_WORLD_THROTTLE_MS) return;
+    this.lastCloudWorldTime = now;
 
     const d = data as Record<string, unknown>;
     let buffer: ArrayBuffer | null = null;
@@ -2071,6 +2084,8 @@ export class MappingPage {
   private lastOdomTime = 0;
   private lastTraceX = 0;
   private lastTraceY = 0;
+  private lastCloudWorldTime = 0;
+  private static readonly CLOUD_WORLD_THROTTLE_MS = 50;
 
   private handleOdom(data: unknown): void {
     if (!this.slamScene) return;
@@ -2247,6 +2262,43 @@ export class MappingPage {
     });
   }
 
+  /** Generate ASCII PCD from the in-memory accumulated point cloud. Used as a
+   *  fallback when the robot's file transfer is unavailable (e.g. mapping has
+   *  already stopped and the uslam file server rejects requests). */
+  private captureScenePointCloud(): ArrayBuffer | null {
+    const pts = this.slamScene?.getFilteredPositions();
+    if (!pts || pts.length === 0) return null;
+
+    const numPoints = pts.length / 3;
+    const header = [
+      'VERSION .7',
+      'FIELDS x y z',
+      'SIZE 4 4 4',
+      'TYPE F F F',
+      'COUNT 1 1 1',
+      `WIDTH ${numPoints}`,
+      'HEIGHT 1',
+      'VIEWPOINT 0 0 0 1 0 0 0',
+      `POINTS ${numPoints}`,
+      'DATA ascii',
+    ].join('\n');
+
+    const chunkSize = 256 * 1024; // process in 256K-point chunks to avoid stack overflow
+    const parts: string[] = [header, ''];
+    for (let i = 0; i < pts.length; i += chunkSize) {
+      const end = Math.min(i + chunkSize, pts.length);
+      const chunkLines: string[] = [];
+      for (let j = i; j < end; j += 3) {
+        chunkLines.push(`${pts[j]} ${pts[j + 1]} ${pts[j + 2]}`);
+      }
+      parts.push(chunkLines.join('\n'));
+    }
+    parts.push(''); // trailing newline
+
+    const encoder = new TextEncoder();
+    return encoder.encode(parts.join('\n')).buffer;
+  }
+
   private async cacheBundleFromRobot(mapId: string): Promise<void> {
     if (!this.requestFile) {
       this.addLog('Cannot cache map: requestFile not available');
@@ -2255,9 +2307,18 @@ export class MappingPage {
     this.addLog('Caching map files locally...');
     // Sequential: requestFile installs a single onTopicData handler, so two
     // concurrent calls clobber each other's response routing.
-    const pcd = await this.fetchRobotFile('map.pcd');
+    let pcd: ArrayBuffer | null = await this.fetchRobotFile('map.pcd');
     if (!pcd) {
-      this.addLog('Cache failed: map.pcd not received from robot');
+      // Fallback: generate PCD from the live in-memory point cloud (the data
+      // already visible in the 3D scene during mapping). The robot's file
+      // transfer may reject requests when mapping isn't running.
+      pcd = this.captureScenePointCloud();
+      if (pcd) {
+        this.addLog(`Robot file transfer unavailable — saved ${(pcd.byteLength / 1024).toFixed(1)} KB from live scene instead`);
+      }
+    }
+    if (!pcd) {
+      this.addLog('Cache failed: map.pcd not received from robot and no scene data available');
       return;
     }
     const pgm = await this.fetchRobotFile('map.pgm');
@@ -2272,6 +2333,19 @@ export class MappingPage {
         + (txt ? ` txt=${txt.byteLength}B` : ' txt=missing');
       this.addLog(`Map cached locally (${summary})`);
       this.renderSavedMaps();
+
+      // Auto-download a zip copy to the local filesystem
+      const meta = this.getSavedMaps().find((m) => m.id === mapId);
+      if (meta) {
+        try {
+          const zipBytes = bundleToZip(meta, bundle);
+          const safeName = meta.name.replace(/[^\w.\-]+/g, '_').slice(0, 60) || mapId;
+          downloadBlob(`${safeName}.zip`, zipBytes);
+          this.addLog(`Auto-saved to ${safeName}.zip`);
+        } catch (e) {
+          this.addLog(`Auto-download skipped: ${e}`);
+        }
+      }
     } catch (err) {
       this.addLog(`Cache failed: ${err}`);
     }
@@ -2292,7 +2366,8 @@ export class MappingPage {
     // Render the PCD immediately from cache for fast feedback.
     if (bundle?.pcd) {
       this.slamScene?.clearLoadedPcd();
-      this.slamScene?.loadPCD(bundle.pcd);
+      try { this.slamScene?.loadPCD(bundle.pcd); }
+      catch (e) { this.addLog(`PCD parse failed: ${e}`); }
       this.addLog(`Viewer: rendered cached PCD (${(bundle.pcd.byteLength / 1024).toFixed(1)} KB)`);
     }
 
@@ -2326,7 +2401,8 @@ export class MappingPage {
       const pcd = await this.fetchRobotFile('map.pcd');
       if (pcd) {
         this.slamScene?.clearLoadedPcd();
-        this.slamScene?.loadPCD(pcd);
+        try { this.slamScene?.loadPCD(pcd); }
+        catch (e) { this.addLog(`PCD parse failed: ${e}`); }
         this.addLog(`Viewer: PCD from robot's current slot (${(pcd.byteLength / 1024).toFixed(1)} KB) — NOT cached`);
       } else {
         this.addLog('Failed to fetch PCD from robot');
@@ -2448,7 +2524,7 @@ export class MappingPage {
       this.savedMapsEl.innerHTML = '';
       const empty = document.createElement('div');
       empty.className = 'mapping-empty';
-      empty.textContent = 'No saved maps';
+      empty.textContent = t('No saved maps');
       this.savedMapsEl.appendChild(empty);
       return;
     }
@@ -2482,25 +2558,25 @@ export class MappingPage {
 
       const loadBtn = document.createElement('button');
       loadBtn.className = 'mapping-btn mapping-btn-sm';
-      loadBtn.textContent = 'Load';
+      loadBtn.textContent = t('Load');
       loadBtn.addEventListener('click', () => { void this.loadMap(map.id); });
       actions.appendChild(loadBtn);
 
       const renameBtn = document.createElement('button');
       renameBtn.className = 'mapping-btn mapping-btn-sm';
-      renameBtn.textContent = 'Rename';
+      renameBtn.textContent = t('Rename');
       renameBtn.addEventListener('click', () => this.renameMap(map.id));
       actions.appendChild(renameBtn);
 
       const exportBtn = document.createElement('button');
       exportBtn.className = 'mapping-btn mapping-btn-sm';
-      exportBtn.textContent = 'Export';
+      exportBtn.textContent = t('Export');
       exportBtn.addEventListener('click', () => { void this.exportMapZip(map.id); });
       actions.appendChild(exportBtn);
 
       const delBtn = document.createElement('button');
       delBtn.className = 'mapping-btn mapping-btn-sm mapping-btn-stop';
-      delBtn.textContent = 'Del';
+      delBtn.textContent = t('Del');
       delBtn.addEventListener('click', () => this.deleteMap(map.id));
       actions.appendChild(delBtn);
 

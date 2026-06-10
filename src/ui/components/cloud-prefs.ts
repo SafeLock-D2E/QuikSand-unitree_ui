@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 /**
  * Cloud preferences pill row — robot family + (optionally) region.
  *

@@ -2,6 +2,7 @@
  * Account Manager page — 4 tabs: Devices, Info, Account, Debug
  */
 
+import { t } from '../../i18n/index.js';
 import { cloudApi, getLastResponseMeta, type RobotDevice, type UserInfo, type FirmwareInfo, type TutorialGroup, type ChangelogEntry, type AppVersionInfo } from '../../api/unitree-cloud';
 import { setCachedAesKey, clearCachedAesKey, rsaEncryptSn } from '../../api/aes-key-derive';
 import { buildCloudPrefsRow } from './cloud-prefs';
@@ -41,7 +42,7 @@ export class AccountPage {
     // it via switchTab).
     this.tabBar = document.createElement('div');
     this.tabBar.className = 'acct-tab-bar';
-    const tabLabels: Record<Tab, string> = { devices: 'Devices', info: 'Info', account: 'Account', debug: 'Debug' };
+    const tabLabels: Record<Tab, string> = { devices: t('Devices'), info: t('Info'), account: t('Account'), debug: t('Debug') };
     for (const [tab, label] of Object.entries(tabLabels) as [Tab, string][]) {
       const btn = document.createElement('button');
       btn.className = 'acct-tab-btn';
@@ -175,7 +176,7 @@ export class AccountPage {
     loginBtn.addEventListener('click', async () => {
       loginBtn.disabled = true;
       const orig = loginBtn.textContent;
-      loginBtn.textContent = 'Logging in...';
+      loginBtn.textContent = t('Logging in...');
       setStatus('', 'info');
       try {
         if (useToken) {
@@ -194,7 +195,7 @@ export class AccountPage {
         setStatus(`Login failed: ${e instanceof Error ? e.message : String(e)}`, 'error');
       } finally {
         loginBtn.disabled = false;
-        loginBtn.textContent = orig || 'Login';
+        loginBtn.textContent = orig || t('Login');
       }
     });
 
@@ -329,7 +330,7 @@ export class AccountPage {
         void refreshCaptcha();
       } finally {
         regBtn.disabled = false;
-        regBtn.textContent = orig || 'Create Account';
+        regBtn.textContent = orig || t('Create Account');
       }
     });
 
@@ -349,7 +350,7 @@ export class AccountPage {
     if (!cloudApi.isLoggedIn) { this.renderLoginForm(); return; }
 
     // User profile card
-    const profile = this.section('Profile');
+    const profile = this.section(t('Profile'));
     if (cloudApi.user) {
       const u = cloudApi.user;
       const row = document.createElement('div');
@@ -361,18 +362,18 @@ export class AccountPage {
         <div style="font-size:11px;color:#555;">UID: ${this.esc(u.uid)}</div>`;
       row.appendChild(info);
       profile.appendChild(row);
-      if (u.mobile) this.infoRow(profile, 'Mobile', u.mobile);
-      this.infoRow(profile, 'Gender', u.gender === 1 ? 'Male' : u.gender === 2 ? 'Female' : 'Not set');
-      if (u.roles?.length) this.infoRow(profile, 'Roles', u.roles.join(', '));
+      if (u.mobile) this.infoRow(profile, t('Mobile'), u.mobile);
+      this.infoRow(profile, t('Gender'), u.gender === 1 ? t('Male') : u.gender === 2 ? t('Female') : t('Not set'));
+      if (u.roles?.length) this.infoRow(profile, t('Roles'), u.roles.join(', '));
     }
     this.content.appendChild(profile);
 
     // Edit profile
-    const edit = this.section('Edit Profile');
-    const nickInput = this.input('Nickname', 'text');
+    const edit = this.section(t('Edit Profile'));
+    const nickInput = this.input(t('Nickname'), 'text');
     if (cloudApi.user?.nickname) nickInput.input.value = cloudApi.user.nickname;
     edit.appendChild(nickInput.wrapper);
-    edit.appendChild(this.button('Save Nickname', async () => {
+    edit.appendChild(this.button(t('Save Nickname'), async () => {
       try {
         await cloudApi.updateUserInfo({ nickname: nickInput.input.value.trim() });
         await cloudApi.getUserInfo();
@@ -382,7 +383,7 @@ export class AccountPage {
     this.content.appendChild(edit);
 
     // Avatar
-    const avatarSec = this.section('Update Avatar');
+    const avatarSec = this.section(t('Update Avatar'));
     if (cloudApi.user?.avatar) {
       const preview = document.createElement('div');
       preview.style.cssText = 'margin-bottom:10px;';
@@ -393,7 +394,7 @@ export class AccountPage {
       preview.appendChild(urlText);
       avatarSec.appendChild(preview);
     }
-    const avatarUrlInput = this.input('Avatar URL', 'url');
+    const avatarUrlInput = this.input(t('Avatar URL'), 'url');
     avatarUrlInput.input.placeholder = 'https://...';
     avatarSec.appendChild(avatarUrlInput.wrapper);
 
@@ -409,7 +410,7 @@ export class AccountPage {
     fileInput.style.cssText = 'padding:6px;font-size:12px;margin-bottom:8px;';
     avatarSec.appendChild(fileInput);
 
-    avatarSec.appendChild(this.button('Update Avatar', async () => {
+    avatarSec.appendChild(this.button(t('Update Avatar'), async () => {
       let url = avatarUrlInput.input.value.trim();
 
       // If file selected, upload first
@@ -452,10 +453,10 @@ export class AccountPage {
     // Change password (wrap password inputs in a <form> so Chrome doesn't
     // warn about unassociated password fields; include a hidden username
     // input so a11y + autofill can associate the credential with the user)
-    const pw = this.section('Change Password');
-    const oldPw = this.input('Current Password', 'password', 'password');
+    const pw = this.section(t('Change Password'));
+    const oldPw = this.input(t('Current Password'), 'password', 'password');
     oldPw.input.autocomplete = 'current-password';
-    const newPw = this.input('New Password', 'password', 'password');
+    const newPw = this.input(t('New Password'), 'password', 'password');
     newPw.input.autocomplete = 'new-password';
     const pwForm = document.createElement('form');
     pwForm.autocomplete = 'on';
@@ -473,7 +474,7 @@ export class AccountPage {
     pwForm.appendChild(oldPw.wrapper);
     pwForm.appendChild(newPw.wrapper);
     pw.appendChild(pwForm);
-    pw.appendChild(this.button('Change Password', async () => {
+    pw.appendChild(this.button(t('Change Password'), async () => {
       try {
         await cloudApi.changePassword(oldPw.input.value, newPw.input.value);
         alert('Password changed');
@@ -484,11 +485,11 @@ export class AccountPage {
     this.content.appendChild(pw);
 
     // Region
-    const region = this.section('Region');
-    const regionInput = this.input('Region Code', 'text');
+    const region = this.section(t('Region'));
+    const regionInput = this.input(t('Region Code'), 'text');
     regionInput.input.placeholder = 'US';
     region.appendChild(regionInput.wrapper);
-    region.appendChild(this.button('Set Region', async () => {
+    region.appendChild(this.button(t('Set Region'), async () => {
       try {
         await cloudApi.post('user/setRegion', { region: regionInput.input.value.trim() });
         alert('Region updated');
@@ -497,7 +498,7 @@ export class AccountPage {
     this.content.appendChild(region);
 
     // Refresh / Logout
-    const session = this.section('Session');
+    const session = this.section(t('Session'));
 
     // Access-token row with hover-to-parse info popover. Auto-login keeps the
     // token alive across reloads, so surfacing the parsed claims (exp/iat) is
@@ -509,7 +510,7 @@ export class AccountPage {
     const logoutBtn = document.createElement('button');
     logoutBtn.className = 'acct-btn acct-btn-danger';
     logoutBtn.style.width = '100%';
-    logoutBtn.textContent = 'Logout';
+    logoutBtn.textContent = t('Logout');
     logoutBtn.addEventListener('click', () => { cloudApi.logout(); this.switchTab('account'); });
     session.appendChild(logoutBtn);
     this.content.appendChild(session);
@@ -520,7 +521,7 @@ export class AccountPage {
     // captcha). Gate it behind an inline typed-confirmation panel.
     // Browser confirm()/prompt() are avoided here because some embedded
     // contexts (kiosk shells, certain WebViews) silently block them.
-    const danger = this.section('Danger Zone');
+    const danger = this.section(t('Danger Zone'));
     danger.style.borderColor = '#c62828';
 
     const warn = document.createElement('div');
@@ -531,7 +532,7 @@ export class AccountPage {
     const deleteBtn = document.createElement('button');
     deleteBtn.className = 'acct-btn acct-btn-danger';
     deleteBtn.style.width = '100%';
-    deleteBtn.textContent = 'Delete Account';
+    deleteBtn.textContent = t('Delete Account');
     danger.appendChild(deleteBtn);
 
     // Inline confirm panel — hidden until the user clicks Delete Account.
@@ -554,7 +555,7 @@ export class AccountPage {
       confirmPanel.style.display = 'none';
       confirmPanel.innerHTML = '';
       deleteBtn.disabled = false;
-      deleteBtn.textContent = 'Delete Account';
+      deleteBtn.textContent = t('Delete Account');
     };
 
     deleteBtn.addEventListener('click', () => {
@@ -628,15 +629,15 @@ export class AccountPage {
   }
 
   private renderLoginForm(): void {
-    const s = this.section('Login');
+    const s = this.section(t('Login'));
     const form = document.createElement('form');
     form.className = 'acct-form';
     form.autocomplete = 'on';
     form.addEventListener('submit', (e) => e.preventDefault());
 
-    const emailInput = this.input('Email', 'email');
+    const emailInput = this.input(t('Email'), 'email');
     emailInput.input.autocomplete = 'username';
-    const pwdInput = this.input('Password', 'password', 'password');
+    const pwdInput = this.input(t('Password'), 'password', 'password');
     pwdInput.input.autocomplete = 'current-password';
     form.appendChild(emailInput.wrapper);
     form.appendChild(pwdInput.wrapper);
@@ -646,7 +647,7 @@ export class AccountPage {
     loginBtn.textContent = 'Login';
     loginBtn.addEventListener('click', async () => {
       loginBtn.disabled = true;
-      loginBtn.textContent = 'Logging in...';
+      loginBtn.textContent = t('Logging in...');
       try {
         await cloudApi.loginEmail(emailInput.input.value, pwdInput.input.value);
         this.switchTab('devices');
@@ -660,7 +661,7 @@ export class AccountPage {
     sep.textContent = '— or paste access token —';
     form.appendChild(sep);
 
-    const tokenInput = this.input('Access Token', 'text');
+    const tokenInput = this.input(t('Access Token'), 'text');
     form.appendChild(tokenInput.wrapper);
     const tokenBtn = document.createElement('button');
     tokenBtn.className = 'acct-btn';
@@ -766,7 +767,7 @@ export class AccountPage {
     const badge = document.createElement('span');
     const state = online === true ? 'online' : online === false ? 'offline' : 'unknown';
     badge.className = `acct-status-badge acct-status-${state}`;
-    badge.textContent = online === true ? 'Online' : online === false ? 'Offline' : '—';
+    badge.textContent = online === true ? t('Online') : online === false ? t('Offline') : '—';
     tile.appendChild(badge);
 
     // Title
@@ -775,12 +776,12 @@ export class AccountPage {
     title.textContent = dev.alias || dev.sn;
     tile.appendChild(title);
 
-    this.infoRow(tile, 'SN', dev.sn, true);
-    this.infoRow(tile, 'Series', dev.series);
-    if (dev.model) this.infoRow(tile, 'Model', dev.model);
-    if (dev.connIp) this.infoRow(tile, 'IP', dev.connIp, true);
-    if (dev.connMode) this.infoRow(tile, 'Mode', dev.connMode);
-    if (dev.key) this.infoRow(tile, 'AES-128 Key', dev.key.length > 32 ? dev.key.slice(0, 32) + '...' : dev.key, true);
+    this.infoRow(tile, t('SN'), dev.sn, true);
+    this.infoRow(tile, t('Series'), dev.series);
+    if (dev.model) this.infoRow(tile, t('Model'), dev.model);
+    if (dev.connIp) this.infoRow(tile, t('IP'), dev.connIp, true);
+    if (dev.connMode) this.infoRow(tile, t('Mode'), dev.connMode);
+    if (dev.key) this.infoRow(tile, t('AES-128 Key'), dev.key.length > 32 ? dev.key.slice(0, 32) + '...' : dev.key, true);
 
     // Buttons row
     const btns = document.createElement('div');
@@ -823,27 +824,27 @@ export class AccountPage {
 
       // Device info
       const s = this.section(dev.alias || dev.sn);
-      this.infoRow(s, 'Serial Number', dev.sn, true);
-      this.infoRow(s, 'Series', dev.series);
-      if (dev.model) this.infoRow(s, 'Model', dev.model);
-      if (dev.mac) this.infoRow(s, 'MAC', dev.mac, true);
-      if (dev.connIp) this.infoRow(s, 'IP', dev.connIp, true);
-      if (dev.connMode) this.infoRow(s, 'Mode', dev.connMode);
-      if (dev.code) this.infoRow(s, 'Code', dev.code, true);
-      this.infoRow(s, 'Owner', dev.own === 1 ? 'Yes' : 'Shared');
-      if (dev.key) this.infoRow(s, 'AES-128 Key', dev.key, true);
-      if (dev.remark) this.infoRow(s, 'Remark', dev.remark);
+      this.infoRow(s, t('Serial Number'), dev.sn, true);
+      this.infoRow(s, t('Series'), dev.series);
+      if (dev.model) this.infoRow(s, t('Model'), dev.model);
+      if (dev.mac) this.infoRow(s, t('MAC'), dev.mac, true);
+      if (dev.connIp) this.infoRow(s, t('IP'), dev.connIp, true);
+      if (dev.connMode) this.infoRow(s, t('Mode'), dev.connMode);
+      if (dev.code) this.infoRow(s, t('Code'), dev.code, true);
+      this.infoRow(s, t('Owner'), dev.own === 1 ? t('Yes') : t('Shared'));
+      if (dev.key) this.infoRow(s, t('AES-128 Key'), dev.key, true);
+      if (dev.remark) this.infoRow(s, t('Remark'), dev.remark);
       this.content.appendChild(s);
 
       // Edit
-      const edit = this.section('Edit');
-      const aliasInput = this.input('Alias', 'text');
+      const edit = this.section(t('Edit'));
+      const aliasInput = this.input(t('Alias'), 'text');
       aliasInput.input.value = dev.alias;
-      const remarkInput = this.input('Remark', 'text');
+      const remarkInput = this.input(t('Remark'), 'text');
       remarkInput.input.value = dev.remark;
       edit.appendChild(aliasInput.wrapper);
       edit.appendChild(remarkInput.wrapper);
-      edit.appendChild(this.button('Save', async () => {
+      edit.appendChild(this.button(t('Save'), async () => {
         try {
           await cloudApi.updateDevice(dev.sn, aliasInput.input.value.trim(), remarkInput.input.value.trim());
           alert('Updated');
@@ -858,7 +859,7 @@ export class AccountPage {
       try {
         const fw = await cloudApi.listFirmwareUpdates(dev.sn);
         if (fw.length) {
-          const fws = this.section('Firmware Updates');
+          const fws = this.section(t('Firmware Updates'));
           for (const f of fw) {
             const row = document.createElement('div');
             row.style.cssText = 'padding:8px 0;border-bottom:1px solid #1a1d23;';
@@ -889,7 +890,7 @@ export class AccountPage {
       // BLE V3 F2 (GCM_KEY) reassembly, the cloud RSA-decrypts it and
       // returns the freshly-derived 16-byte AES-128 key. Result is cached
       // locally so the WebRTC `data2=3` path picks it up next connect.
-      const aes = this.section('Refresh AES Key');
+      const aes = this.section(t('Refresh AES Key'));
       const blurb = document.createElement('div');
       blurb.style.cssText = 'font-size:11px;color:#888;line-height:1.5;margin-bottom:8px;';
       blurb.innerHTML = 'Paste the 344-char base64 blob from <strong style="color:#bbb;">BT page → robot panel → "344B RSA"</strong>. The cloud derives the 16-byte AES-128 key and stores it as <code style="color:#b3c0ff;">dev.key</code>.';
@@ -902,7 +903,7 @@ export class AccountPage {
       const aesStatus = document.createElement('div');
       aesStatus.style.cssText = 'font-size:11px;color:#888;margin:6px 0;min-height:14px;font-family:monospace;word-break:break-all;';
       aes.appendChild(aesStatus);
-      const refreshBtn = this.button('Refresh AES Key', async () => {
+      const refreshBtn = this.button(t('Refresh AES Key'), async () => {
         const extData = extWrap.input.value.trim();
         if (!extData) {
           aesStatus.style.color = '#e57373';
@@ -941,7 +942,7 @@ export class AccountPage {
 
       // Danger zone — unbind goes through `device/unbind` with an RSA-
       // encrypted SN (same convention as device/bind / device/bindExtData).
-      const danger = this.section('Danger Zone');
+      const danger = this.section(t('Danger Zone'));
       danger.style.borderColor = '#c62828';
       const unbindBtn = document.createElement('button');
       unbindBtn.className = 'acct-btn acct-btn-danger';
@@ -987,9 +988,9 @@ export class AccountPage {
 
     // Share form
     const s = this.section(`Share ${dev.alias || dev.sn}`);
-    const accountInput = this.input('Account (email or phone)', 'text');
+    const accountInput = this.input(t('Account (email or phone)'), 'text');
     s.appendChild(accountInput.wrapper);
-    s.appendChild(this.button('Share', async () => {
+    s.appendChild(this.button(t('Share'), async () => {
       const acct = accountInput.input.value.trim();
       if (!acct) return;
       try {
@@ -1057,11 +1058,11 @@ export class AccountPage {
     blurb.innerHTML = 'Pair the robot via BLE first. Copy the GCM key from the BT popup, then paste it below along with the SN and AP MAC. Submitting will register the robot to your account and have the cloud derive the AES-128 key — visible as <code style="color:#b3c0ff;">dev.key</code> on the next devices list refresh.';
     s.appendChild(blurb);
 
-    const snInput = this.input('Serial Number', 'text');
-    const aliasInput = this.input('Alias', 'text');
-    const macInput = this.input('AP MAC (xx:xx:xx:xx:xx:xx)', 'text');
-    const remarkInput = this.input('Remark (optional)', 'text');
-    const extInput = this.input('extData blob (344-char base64 — from BT popup, requires MTU=104)', 'text');
+    const snInput = this.input(t('Serial Number'), 'text');
+    const aliasInput = this.input(t('Alias'), 'text');
+    const macInput = this.input(t('AP MAC (xx:xx:xx:xx:xx:xx)'), 'text');
+    const remarkInput = this.input(t('Remark (optional)'), 'text');
+    const extInput = this.input(t('extData blob (344-char base64 — from BT popup, requires MTU=104)'), 'text');
     extInput.input.spellcheck = false;
     extInput.input.autocomplete = 'off';
     extInput.input.placeholder = 'RvEUsChKiyIkiPP7DmPZ08q/QXIMQrTMU…';
@@ -1076,7 +1077,7 @@ export class AccountPage {
     status.style.cssText = 'font-size:11px;color:#888;margin:6px 0;min-height:14px;';
     s.appendChild(status);
 
-    const submit = this.button('Bind Robot', async () => {
+    const submit = this.button(t('Bind Robot'), async () => {
       const sn = snInput.input.value.trim();
       const mac = macInput.input.value.trim();
       const alias = aliasInput.input.value.trim();
@@ -1123,9 +1124,9 @@ export class AccountPage {
     // App version
     const ver = appVer.status === 'fulfilled' ? appVer.value : null;
     if (ver) {
-      const s = this.section('App Version');
-      this.infoRow(s, 'Latest', ver.VersionName, false, '#66bb6a');
-      this.infoRow(s, 'Code', String(ver.VersionCode), true);
+      const s = this.section(t('App Version'));
+      this.infoRow(s, t('Latest'), ver.VersionName, false, '#66bb6a');
+      this.infoRow(s, t('Code'), String(ver.VersionCode), true);
       if (ver.DownloadUrl) {
         const dl = document.createElement('a');
         dl.href = ver.DownloadUrl;
@@ -1142,7 +1143,7 @@ export class AccountPage {
     // Notices
     const noticeData = notices.status === 'fulfilled' ? notices.value : [];
     if (Array.isArray(noticeData) && noticeData.length) {
-      const s = this.section('Announcements');
+      const s = this.section(t('Announcements'));
       for (const n of noticeData) {
         if (!n || typeof n !== 'object') continue;
         const row = document.createElement('div');
@@ -1183,7 +1184,7 @@ export class AccountPage {
     // Changelog
     const clData = changelog.status === 'fulfilled' ? changelog.value : [];
     if (clData.length) {
-      const s = this.section('Changelog');
+      const s = this.section(t('Changelog'));
       for (const v of clData) {
         const row = document.createElement('div');
         row.style.cssText = 'display:flex;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #1a1d23;';
@@ -1208,7 +1209,7 @@ export class AccountPage {
 
   private renderDebugTab(): void {
     // Request form
-    const s = this.section('Request');
+    const s = this.section(t('Request'));
     const form = document.createElement('div');
     form.className = 'acct-form';
 
@@ -1290,7 +1291,7 @@ export class AccountPage {
       decBanner.textContent = parts.join('  ·  ');
     };
 
-    const sendBtn = this.button('Send Request', async () => {
+    const sendBtn = this.button(t('Send Request'), async () => {
       const params: Record<string, string> = {};
       for (const line of paramsInput.value.split('\n')) {
         const t = line.trim();
@@ -1462,7 +1463,7 @@ export class AccountPage {
    *  re-attach to any in-flight job so back-out + return doesn't lose
    *  state. */
   private buildOtaSection(sn: string, family: OtaFamily, fw: FirmwareInfo): HTMLElement {
-    const sec = this.section('Install via Cloud (OTA)');
+    const sec = this.section(t('Install via Cloud (OTA)'));
     sec.appendChild(this.makeOtaContent(sn, family, fw));
     return sec;
   }

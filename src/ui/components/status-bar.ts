@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import { theme } from '../theme';
 import { cloudApi } from '../../api/unitree-cloud';
 import type { ErrorStore } from '../../protocol/error-store';

@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import { cloudApi, type RobotFamily } from '../../api/unitree-cloud';
 
 export interface SystemInfo {
@@ -138,7 +139,7 @@ function formatG1MotorMetric(m: RobotStatus['motorStates'][number], metricIdx: n
       // motorstate is 0, the motor is healthy regardless of reserve[2]
       // (matches RobotStringKt.getMotorErrorsByReserve in the apk).
       const ms = m.motorstate ?? 0;
-      if (ms === 0) return 'OK';
+      if (ms === 0) return t('OK');
       const bits: number[] = [];
       let x = ms;
       let bit = 0;
@@ -155,8 +156,8 @@ function formatG1MotorMetric(m: RobotStatus['motorStates'][number], metricIdx: n
 }
 
 const MODE_NAMES: Record<number, string> = {
-  0: 'Idle', 1: 'Balancing', 2: 'Walking', 3: 'Running',
-  5: 'Stair Climbing', 6: 'Standing', 7: 'Sitting', 9: 'Damping',
+  0: t('Idle'), 1: t('Balancing'), 2: t('Walking'), 3: t('Running'),
+  5: t('Stair Climbing'), 6: t('Standing'), 7: t('Sitting'), 9: t('Damping'),
 };
 
 export class StatusPage {
@@ -187,7 +188,7 @@ export class StatusPage {
     backBtn.addEventListener('click', onBack);
     header.appendChild(backBtn);
     const title = document.createElement('h2');
-    title.textContent = 'Robot Status';
+    title.textContent = t('Robot Status');
     header.appendChild(title);
     this.container.appendChild(header);
 
@@ -227,7 +228,7 @@ export class StatusPage {
     this.setVal('sys-firmware', s.firmwareVersion || '—');
     this.setVal('sys-hw',       s.hardwareVersion || this.system.hardwareVersion || '—');
     this.setVal('sys-sw',       s.softwareVersion || this.system.softwareVersion || '—');
-    this.setVal('sys-motion',   s.motionMode || 'Unknown');
+    this.setVal('sys-motion',   s.motionMode || t('Unknown'));
 
     // Battery
     const batColor = s.batteryPercent <= 33 ? '#FF3D3D' : s.batteryPercent <= 66 ? '#FCD335' : '#42CF55';
@@ -248,7 +249,7 @@ export class StatusPage {
     if (s.batteryTemps) {
       // Per the G1 BatteryDataViewmodel.kt index map: temps[0]=MOS,
       // temps[2]=BAT1, temps[3]=RES, temps[1] not surfaced separately.
-      const labels = ['MOS', 'temp 2', 'BAT1', 'RES'];
+      const labels = [t('MOS Temp'), t('temp 2'), t('BAT1 Temp'), t('RES Temp')];
       labels.forEach((lbl, i) => {
         const v = s.batteryTemps?.[i];
         if (v !== undefined) this.setVal(`bat-temp-${i}`, `${v}°C`);
@@ -259,7 +260,7 @@ export class StatusPage {
     this.updateMotors(s);
 
     // IMU
-    const modeName = MODE_NAMES[s.mode] || `Mode ${s.mode}`;
+    const modeName = MODE_NAMES[s.mode] || t('Mode {0}').replace('{0}', String(s.mode));
     this.setVal('imu-mode', modeName);
     this.setVal('imu-gait', `${s.gaitType}`);
     this.setVal('imu-temp', `${s.imuTemp.toFixed(1)}°C`);
@@ -285,7 +286,7 @@ export class StatusPage {
     this.updateLidar(s);
 
     // Connection Type — lives in the System card now.
-    this.setVal('net-type', s.networkType || 'Unknown');
+    this.setVal('net-type', s.networkType || t('Unknown'));
   }
 
   private setVal(id: string, text: string, color?: string): void {
@@ -303,29 +304,29 @@ export class StatusPage {
     // bashrunner scripts the Explorer apk fires).
     const family = cloudApi.connectFamily;
     const systemRows: HTMLElement[] = [
-      this.row('Family', 'sys-family'),
-      this.row('Mode', 'sys-mode'),
-      this.row('IP Address', 'sys-ip'),
+      this.row(t('Family'), 'sys-family'),
+      this.row(t('Mode'), 'sys-mode'),
+      this.row(t('IP Address'), 'sys-ip'),
     ];
     // SN only meaningful in Remote mode where it comes from the cloud
     // device binding. Skip the row in Local mode to avoid a permanent '-'.
     if (this.system.serialNumber) {
-      systemRows.push(this.row('Serial Number', 'sys-sn'));
+      systemRows.push(this.row(t('Serial Number'), 'sys-sn'));
     }
     if (family === 'G1') {
-      systemRows.push(this.row('Hardware Version', 'sys-hw'));
-      systemRows.push(this.row('Software Version', 'sys-sw'));
+      systemRows.push(this.row(t('Hardware Version'), 'sys-hw'));
+      systemRows.push(this.row(t('Software Version'), 'sys-sw'));
     } else {
-      systemRows.push(this.row('Package Version', 'sys-firmware'));
+      systemRows.push(this.row(t('Package Version'), 'sys-firmware'));
     }
-    systemRows.push(this.row('Motion Mode', 'sys-motion'));
+    systemRows.push(this.row(t('Motion Mode'), 'sys-motion'));
     // Robot-reported network type (4G / AP / STA-L / STA-T) — was its
     // own 'Network' card; merged here since it's a single row.
-    systemRows.push(this.row('Connection Type', 'net-type'));
-    content.appendChild(this.buildSection('System', systemRows));
+    systemRows.push(this.row(t('Connection Type'), 'net-type'));
+    content.appendChild(this.buildSection(t('System'), systemRows));
 
     // Battery
-    const batPctRow = this.row('Charge', 'bat-pct');
+    const batPctRow = this.row(t('Charge'), 'bat-pct');
     const barTrack = document.createElement('div');
     barTrack.className = 'status-bar-track';
     const barFill = document.createElement('div');
@@ -335,10 +336,10 @@ export class StatusPage {
 
     const batteryRows: HTMLElement[] = [
       batPctRow, barTrack,
-      this.row('Voltage', 'bat-voltage'),
-      this.row('Current', 'bat-current'),
-      this.row('Temperature', 'bat-temp'),
-      this.row('Charge Cycles', 'bat-cycles'),
+      this.row(t('Voltage'), 'bat-voltage'),
+      this.row(t('Current'), 'bat-current'),
+      this.row(t('Temperature'), 'bat-temp'),
+      this.row(t('Charge Cycles'), 'bat-cycles'),
     ];
     // G1 BMS exposes more granular voltage + temperature rails. Build the
     // extra rows up front; setVal is a no-op until data lands so they
@@ -346,14 +347,14 @@ export class StatusPage {
     // Field/index map mirrors com/unitree/g1/ui/battery/BatteryDataViewmodel.kt.
     if (cloudApi.connectFamily === 'G1') {
       batteryRows.push(
-        this.row('Pack Voltage', 'bat-pack-voltage'),
-        this.row('Cell Voltage', 'bat-bat-voltage'),
-        this.row('MOS Temp',  'bat-temp-0'),
-        this.row('BAT1 Temp', 'bat-temp-2'),
-        this.row('RES Temp',  'bat-temp-3'),
+        this.row(t('Pack Voltage'), 'bat-pack-voltage'),
+        this.row(t('Cell Voltage'), 'bat-bat-voltage'),
+        this.row(t('MOS Temp'),  'bat-temp-0'),
+        this.row(t('BAT1 Temp'), 'bat-temp-2'),
+        this.row(t('RES Temp'),  'bat-temp-3'),
       );
     }
-    content.appendChild(this.buildSection('Battery', batteryRows));
+    content.appendChild(this.buildSection(t('Battery'), batteryRows));
 
     // Motors. G1 swaps the row table for an apk-style humanoid figure
     // with 29 callouts driven by a 6-tab metric switcher (Comm Quality /
@@ -367,7 +368,7 @@ export class StatusPage {
     } else {
       const motorHeader = document.createElement('div');
       motorHeader.className = 'status-motor-header';
-      for (const label of ['Motor', 'Pos', 'Vel', 'Torque', 'Temp', 'Lost']) {
+      for (const label of [t('Motor'), t('Pos'), t('Vel'), t('Torque'), t('Temp'), t('Lost')]) {
         const s = document.createElement('span');
         s.textContent = label;
         motorHeader.appendChild(s);
@@ -383,8 +384,8 @@ export class StatusPage {
 
     const summary = document.createElement('div');
     summary.className = 'status-summary';
-    summary.appendChild(this.row('Communication Quality', 'motor-quality'));
-    summary.appendChild(this.row('Max Motor Temp', 'motor-max-temp'));
+    summary.appendChild(this.row(t('Communication Quality'), 'motor-quality'));
+    summary.appendChild(this.row(t('Max Motor Temp'), 'motor-max-temp'));
     motorBody.appendChild(summary);
 
     // Foot-force is a quadruped concept (FR/FL/RR/RL contact). G1 publishes
@@ -421,7 +422,7 @@ export class StatusPage {
       motorBody.appendChild(footSummary);
     }
 
-    content.appendChild(this.buildSection('Motor Data', [], motorBody));
+    content.appendChild(this.buildSection(t('Motor Data'), [], motorBody));
 
     // IMU & Position is fed by rt/lf/sportmodestate which is a Go2-only
     // concept (the G1 webview never subscribes to it; locomotion mode +
@@ -430,26 +431,26 @@ export class StatusPage {
     // IMU sections below, so skip this section entirely.
     if (family !== 'G1') {
       const imuRows: HTMLElement[] = [
-        this.row('Robot Mode', 'imu-mode'),
-        this.row('Gait Type', 'imu-gait'),
-        this.row('IMU Temperature', 'imu-temp'),
-        this.row('Position (x, y, z)', 'imu-pos'),
-        this.row('Velocity (x, y, z)', 'imu-vel'),
+        this.row(t('Robot Mode'), 'imu-mode'),
+        this.row(t('Gait Type'), 'imu-gait'),
+        this.row(t('IMU Temperature'), 'imu-temp'),
+        this.row(t('Position (x, y, z)'), 'imu-pos'),
+        this.row(t('Velocity (x, y, z)'), 'imu-vel'),
       ];
-      content.appendChild(this.buildSection('IMU & Position', imuRows));
+      content.appendChild(this.buildSection(t('IMU & Position'), imuRows));
     }
 
     // G1 ships two IMUs. Surface them in their own section so the legacy
     // 'IMU & Position' block stays untouched for Go2. Source:
     // rt/lf/lowstate_doubleimu (parsed in app.ts handleDoubleImu).
     if (family === 'G1') {
-      this.bodyImuSection = this.buildSection('Body IMU (Torso)', [
-        this.row('Roll / Pitch / Yaw', 'imu-body-rpy'),
-        this.row('Temperature', 'imu-body-temp'),
+      this.bodyImuSection = this.buildSection(t('Body IMU (Torso)'), [
+        this.row(t('Roll / Pitch / Yaw'), 'imu-body-rpy'),
+        this.row(t('Temperature'), 'imu-body-temp'),
       ]);
-      this.crotchImuSection = this.buildSection('Crotch IMU (Pelvis)', [
-        this.row('Roll / Pitch / Yaw', 'imu-crotch-rpy'),
-        this.row('Temperature', 'imu-crotch-temp'),
+      this.crotchImuSection = this.buildSection(t('Crotch IMU (Pelvis)'), [
+        this.row(t('Roll / Pitch / Yaw'), 'imu-crotch-rpy'),
+        this.row(t('Temperature'), 'imu-crotch-temp'),
       ]);
       // Hidden until the first rt/lf/lowstate_doubleimu frame lands —
       // user may have selected the G1 family pill but be connected to
@@ -470,10 +471,10 @@ export class StatusPage {
       lidarWait.className = 'status-row';
       const lidarWaitLabel = document.createElement('span');
       lidarWaitLabel.className = 'status-label';
-      lidarWaitLabel.textContent = 'Waiting for LiDAR state...';
+      lidarWaitLabel.textContent = t('Waiting for LiDAR state...');
       lidarWait.appendChild(lidarWaitLabel);
       this.lidarBody.appendChild(lidarWait);
-      content.appendChild(this.buildSection('LiDAR', [], this.lidarBody));
+      content.appendChild(this.buildSection(t('LiDAR'), [], this.lidarBody));
     }
   }
 
@@ -529,7 +530,7 @@ export class StatusPage {
     // Metric switcher tabs
     const tabRow = document.createElement('div');
     tabRow.style.cssText = 'display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 10px;';
-    const labels = ['Comm Quality', 'Acc Loss', 'Position', 'Casing °C', 'Winding °C', 'Errors'];
+    const labels = [t('Comm Quality'), t('Acc Loss'), t('Position'), t('Casing °C'), t('Winding °C'), t('Errors')];
     labels.forEach((lbl, i) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -650,7 +651,7 @@ export class StatusPage {
         const t = m.temperature ? Math.max(...m.temperature) : m.temp;
         if (t > maxTemp) maxTemp = t;
       }
-      this.setVal('motor-quality', totalLost === 0 ? 'Good' : `${totalLost} lost`,
+      this.setVal('motor-quality', totalLost === 0 ? t('Good') : `${totalLost} lost`,
         totalLost > 0 ? '#FF3D3D' : '#42CF55');
       this.setVal('motor-max-temp', `${maxTemp}°C`,
         maxTemp > 70 ? '#FF3D3D' : maxTemp > 50 ? '#FCD335' : '#42CF55');
@@ -683,7 +684,7 @@ export class StatusPage {
     });
 
     const qualColor = totalLost > 0 ? '#FF3D3D' : '#42CF55';
-    this.setVal('motor-quality', totalLost === 0 ? 'Good' : `${totalLost} lost`, qualColor);
+    this.setVal('motor-quality', totalLost === 0 ? t('Good') : `${totalLost} lost`, qualColor);
     const maxTempColor = maxTemp > 70 ? '#FF3D3D' : maxTemp > 50 ? '#FCD335' : '#42CF55';
     this.setVal('motor-max-temp', `${maxTemp}°C`, maxTempColor);
 

@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import type { RobotFamily } from '../../api/unitree-cloud';
 import type { InputSource, InputSourceKind } from './side-buttons';
 
@@ -98,7 +99,7 @@ export class SettingsPage {
       backBtn.addEventListener('click', onBack);
       header.appendChild(backBtn);
       const title = document.createElement('h2');
-      title.textContent = 'Settings';
+      title.textContent = t('Settings');
       header.appendChild(title);
       this.container.appendChild(header);
     }
@@ -109,10 +110,10 @@ export class SettingsPage {
     const isG1 = callbacks.family === 'G1';
 
     // ── Multimedia ── speaker + lamp (audio + lighting output).
-    const multimedia = this.buildCategory('Multimedia');
+    const multimedia = this.buildCategory(t('Multimedia'));
     multimedia.appendChild(this.buildSliderSection(
-      'Speaker Volume',
-      'Voice prompts and beeps (0 = mute).',
+      t('Speaker Volume'),
+      t('Voice prompts and beeps (0 = mute).'),
       this.state.volume,
       (val) => {
         this.state.volume = val;
@@ -125,8 +126,8 @@ export class SettingsPage {
     ));
     if (!isG1) {
       multimedia.appendChild(this.buildSliderSection(
-        'Head Lamp',
-        'Front flashlight brightness (0 = off).',
+        t('Head Lamp'),
+        t('Front flashlight brightness (0 = off).'),
         this.state.brightness,
         (val) => {
           this.state.brightness = val;
@@ -143,10 +144,10 @@ export class SettingsPage {
     // ── Navigation ── obstacle avoidance + LiDAR (perception / motion).
     // Both are quadruped-only — G1 has no equivalents.
     if (!isG1) {
-      const navigation = this.buildCategory('Navigation');
+      const navigation = this.buildCategory(t('Navigation'));
       navigation.appendChild(this.buildToggleSection(
-        'Obstacle Avoidance',
-        'Enable the radar-based obstacle-avoidance assist while moving.',
+        t('Obstacle Avoidance'),
+        t('Enable the radar-based obstacle-avoidance assist while moving.'),
         this.state.radarOn,
         (on) => {
           this.state.radarOn = on;
@@ -155,8 +156,8 @@ export class SettingsPage {
         (el) => { this.radarToggleEl = el; },
       ));
       navigation.appendChild(this.buildToggleSection(
-        'LiDAR',
-        'Stream MID-360 point cloud data (also drives the SLAM scene).',
+        t('LiDAR'),
+        t('Stream MID-360 point cloud data (also drives the SLAM scene).'),
         this.state.lidarOn,
         (on) => {
           this.state.lidarOn = on;
@@ -169,14 +170,14 @@ export class SettingsPage {
 
     // ── Other Settings ── BT Remote (both families), waist lock (G1),
     // Remote Control radio (Go2), Internet Remote Connection permission.
-    const other = this.buildCategory('Other Settings');
+    const other = this.buildCategory(t('Other Settings'));
     if (callbacks.onInputSourceSelect) {
       other.appendChild(this.buildBtRemoteSection());
     }
     if (isG1 && callbacks.onWaistLockToggle) {
       other.appendChild(this.buildToggleSection(
-        'Waist Lock',
-        'Locks the waist motor (demarcate_setup_machine_type.sh 6=lock / 5=unlock).',
+        t('Waist Lock'),
+        t('Locks the waist motor (demarcate_setup_machine_type.sh 6=lock / 5=unlock).'),
         this.state.waistLocked,
         (locked) => {
           this.state.waistLocked = locked;
@@ -290,10 +291,10 @@ export class SettingsPage {
 
     const text = document.createElement('div');
     text.className = 'settings-text';
-    const t = document.createElement('div');
-    t.className = 'settings-title';
-    t.textContent = title;
-    text.appendChild(t);
+    const titleEl = document.createElement('div');
+    titleEl.className = 'settings-title';
+    titleEl.textContent = title;
+    text.appendChild(titleEl);
     const d = document.createElement('div');
     d.className = 'settings-desc';
     d.textContent = description;
@@ -330,10 +331,10 @@ export class SettingsPage {
     head.className = 'settings-section-head';
     const text = document.createElement('div');
     text.className = 'settings-text';
-    const t = document.createElement('div');
-    t.className = 'settings-title';
-    t.textContent = title;
-    text.appendChild(t);
+    const titleEl = document.createElement('div');
+    titleEl.className = 'settings-title';
+    titleEl.textContent = title;
+    text.appendChild(titleEl);
     const d = document.createElement('div');
     d.className = 'settings-desc';
     d.textContent = description;
@@ -374,13 +375,13 @@ export class SettingsPage {
 
     const text = document.createElement('div');
     text.className = 'settings-text';
-    const t = document.createElement('div');
-    t.className = 'settings-title';
-    t.textContent = 'Remote Control';
-    text.appendChild(t);
+    const titleEl = document.createElement('div');
+    titleEl.className = 'settings-title';
+    titleEl.textContent = t('Remote Control');
+    text.appendChild(titleEl);
     const d = document.createElement('div');
     d.className = 'settings-desc';
-    d.textContent = 'Enable the dog’s RF remote-control receiver and bind a controller by ID.';
+    d.textContent = t('Enable the dog\'s RF remote-control receiver and bind a controller by ID.');
     text.appendChild(d);
     head.appendChild(text);
 
@@ -410,7 +411,7 @@ export class SettingsPage {
 
     const idLabel = document.createElement('span');
     idLabel.className = 'settings-id-label';
-    idLabel.textContent = 'Remote Control ID';
+    idLabel.textContent = t('Remote Control ID');
     idRow.appendChild(idLabel);
 
     const idValue = document.createElement('span');
@@ -420,7 +421,7 @@ export class SettingsPage {
 
     const editBtn = document.createElement('button');
     editBtn.className = 'settings-id-edit';
-    editBtn.textContent = 'Change';
+    editBtn.textContent = t('Change');
     editBtn.addEventListener('click', () => this.openIdEditModal());
     idRow.appendChild(editBtn);
 
@@ -438,13 +439,13 @@ export class SettingsPage {
 
     const text = document.createElement('div');
     text.className = 'settings-text';
-    const t = document.createElement('div');
-    t.className = 'settings-title';
-    t.textContent = 'Internet Remote Connection';
-    text.appendChild(t);
+    const titleEl = document.createElement('div');
+    titleEl.className = 'settings-title';
+    titleEl.textContent = t('Internet Remote Connection');
+    text.appendChild(titleEl);
     const d = document.createElement('div');
     d.className = 'settings-desc';
-    d.textContent = 'Allow the robot to connect to Unitree’s cloud relay so it can be reached over the internet (STA-T).';
+    d.textContent = t('Allow the robot to connect to Unitree\'s cloud relay so it can be reached over the internet (STA-T).');
     text.appendChild(d);
 
     const ctrl = document.createElement('label');
@@ -487,13 +488,13 @@ export class SettingsPage {
 
     const title = document.createElement('div');
     title.className = 'settings-modal-title';
-    title.textContent = 'Change Remote Control ID';
+    title.textContent = t('Change Remote Control ID');
     card.appendChild(title);
 
     const input = document.createElement('input');
     input.type = 'text';
     input.className = 'settings-modal-input';
-    input.placeholder = 'Enter Remote Control ID';
+    input.placeholder = t('Enter Remote Control ID');
     input.value = this.state.remoteId || '';
     card.appendChild(input);
 
@@ -501,11 +502,11 @@ export class SettingsPage {
     actions.className = 'settings-modal-actions';
     const cancel = document.createElement('button');
     cancel.className = 'settings-modal-btn settings-modal-btn-secondary';
-    cancel.textContent = 'Cancel';
+    cancel.textContent = t('Cancel');
     cancel.addEventListener('click', () => overlay.remove());
     const confirm = document.createElement('button');
     confirm.className = 'settings-modal-btn settings-modal-btn-primary';
-    confirm.textContent = 'Confirm';
+    confirm.textContent = t('Confirm');
     confirm.addEventListener('click', () => {
       const v = input.value.trim();
       if (!v) return;
@@ -533,24 +534,23 @@ export class SettingsPage {
 
     const title = document.createElement('div');
     title.className = 'settings-modal-title';
-    title.textContent = 'Internet Remote Connection';
+    title.textContent = t('Internet Remote Connection');
     card.appendChild(title);
 
     const body = document.createElement('div');
     body.className = 'settings-modal-body';
-    body.textContent =
-      'Please note that when the robot’s network connection is authorized and enabled by you and the connection is successful, some very basic device information (e.g., the device ID and health status) may be uploaded to the server.';
+    body.textContent = t('Please note that when the robot\'s network connection is authorized and enabled by you and the connection is successful, some very basic device information (e.g., the device ID and health status) may be uploaded to the server.');
     card.appendChild(body);
 
     const actions = document.createElement('div');
     actions.className = 'settings-modal-actions';
     const cancel = document.createElement('button');
     cancel.className = 'settings-modal-btn settings-modal-btn-secondary';
-    cancel.textContent = 'Cancel';
+    cancel.textContent = t('Cancel');
     cancel.addEventListener('click', () => overlay.remove());
     const confirm = document.createElement('button');
     confirm.className = 'settings-modal-btn settings-modal-btn-primary';
-    confirm.textContent = 'Allow';
+    confirm.textContent = t('Allow');
     confirm.addEventListener('click', () => {
       overlay.remove();
       onConfirm();
@@ -576,10 +576,10 @@ export class SettingsPage {
 
     const text = document.createElement('div');
     text.className = 'settings-text';
-    const t = document.createElement('div');
-    t.className = 'settings-title';
-    t.textContent = 'BT and USB Remote';
-    text.appendChild(t);
+    const titleEl = document.createElement('div');
+    titleEl.className = 'settings-title';
+    titleEl.textContent = t('BT and USB Remote');
+    text.appendChild(titleEl);
     const desc = document.createElement('div');
     desc.className = 'settings-desc';
     text.appendChild(desc);
@@ -626,7 +626,7 @@ export class SettingsPage {
 
     // Description
     if (!haveSources) {
-      this.btRemoteDescEl.textContent = 'No BT or USB remote connected.';
+      this.btRemoteDescEl.textContent = t('No BT or USB remote connected.');
     } else if (active) {
       this.btRemoteDescEl.textContent = `Relaying input from ${active.label}.`;
     } else if (sources.length === 1) {
@@ -668,7 +668,7 @@ export class SettingsPage {
     if (isActive) {
       const badge = document.createElement('span');
       badge.className = 'settings-bt-remote-badge';
-      badge.textContent = 'ON';
+      badge.textContent = t('ON');
       row.appendChild(badge);
     }
 

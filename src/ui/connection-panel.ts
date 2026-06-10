@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import type { ConnectionMode, ConnectionConfig } from '../types';
 import { MODE_LABELS, DEFAULT_AP_IP } from '../connection/modes';
 import { scanForRobots, type ScanResult } from '../connection/network-scan';
@@ -67,33 +68,33 @@ export class ConnectionPanel {
           <svg class="conn-back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-          <span>Main page</span>
+          <span>${t('Main page')}</span>
         </button>
       </div>
-      <h2 class="conn-title">Connect to <span id="conn-family-label"></span></h2>
+      <h2 class="conn-title">${t('Connect to')} <span id="conn-family-label"></span></h2>
       <div id="conn-prefs-slot"></div>
       <div class="form-group">
-        <label for="mode-select">Connection Mode</label>
+        <label for="mode-select">${t('Connection Mode')}</label>
         <select id="mode-select"></select>
         <div id="remote-hint" class="conn-remote-hint" style="display:none;"></div>
       </div>
       <div class="form-group" id="ip-group">
         <div id="scan-sn-row" style="margin-bottom:10px;display:none;">
-          <label for="scan-sn-input">Robot SN</label>
+          <label for="scan-sn-input">${t('Robot SN')}</label>
           <input type="text" id="scan-sn-input" placeholder="e.g. B42D2000OBIB1F" autocomplete="off" spellcheck="false" />
         </div>
-        <label for="ip-input">Robot IP Address</label>
+        <label for="ip-input">${t('Robot IP Address')}</label>
         <div class="ip-row">
           <input type="text" id="ip-input" placeholder="192.168.12.1" />
-          <button id="scan-btn" class="btn-scan" title="Scan network (broadcast + per-SN sweep for known devices)">Scan</button>
+          <button id="scan-btn" class="btn-scan" title="${t('Scan network (broadcast + per-SN sweep for known devices)')}">${t('Scan')}</button>
         </div>
         <div id="scan-results" class="scan-results" style="display:none;"></div>
       </div>
       <div class="form-group" id="robot-picker-group" style="display:none">
-        <label>Choose Robot</label>
-        <select id="robot-select"><option value="">-- Select robot --</option></select>
+        <label>${t('Choose Robot')}</label>
+        <select id="robot-select"><option value="">${t('-- Select robot --')}</option></select>
       </div>
-      <button id="connect-btn" class="btn-connect">Connect</button>
+      <button id="connect-btn" class="btn-connect">${t('Connect')}</button>
       <div id="connection-status" class="status"></div>
     `;
 
@@ -117,7 +118,7 @@ export class ConnectionPanel {
     for (const [mode, label] of Object.entries(MODE_LABELS)) {
       const option = document.createElement('option');
       option.value = mode;
-      option.textContent = label;
+      option.textContent = t(label);
       this.modeSelect.appendChild(option);
     }
 
@@ -197,10 +198,10 @@ export class ConnectionPanel {
     const remoteOpt = Array.from(this.modeSelect.options).find(o => o.value === 'STA-T');
     if (remoteOpt) {
       if (cloudApi.isLoggedIn) {
-        remoteOpt.textContent = MODE_LABELS['STA-T'];
+        remoteOpt.textContent = t(MODE_LABELS['STA-T']);
         remoteOpt.disabled = false;
       } else {
-        remoteOpt.textContent = `${MODE_LABELS['STA-T']} (log in via Account Manager)`;
+        remoteOpt.textContent = `${t(MODE_LABELS['STA-T'])} (log in via Account Manager)`;
         remoteOpt.disabled = true;
       }
     }
@@ -218,16 +219,16 @@ export class ConnectionPanel {
     // logged-out ("login required").
     if (isRemote) {
       if (!cloudApi.isLoggedIn) {
-        this.remoteHintEl.textContent = 'Login required — open Account Manager';
+        this.remoteHintEl.textContent = t('Login required — open Account Manager');
         this.remoteHintEl.style.display = '';
       } else if (this.devices.length === 0) {
-        this.remoteHintEl.innerHTML = 'No robots bound to this account. <a href="#" id="open-acct-link">Open Account Manager</a> to bind one.';
+        this.remoteHintEl.innerHTML = t('No robots bound to this account. <a href="#" id="open-acct-link">Open Account Manager</a> to bind one.');
         this.remoteHintEl.style.display = '';
         const link = this.remoteHintEl.querySelector('#open-acct-link') as HTMLAnchorElement | null;
         link?.addEventListener('click', (e) => { e.preventDefault(); this.onAccountManager(); });
       } else if (this.devices.length === 1) {
         const d = this.devices[0];
-        this.remoteHintEl.textContent = `Robot: ${d.alias || d.sn}`;
+        this.remoteHintEl.textContent = t('Robot: {0}').replace('{0}', d.alias || d.sn);
         this.remoteHintEl.style.display = '';
         this.selectedSn = d.sn;
       } else {
@@ -244,7 +245,7 @@ export class ConnectionPanel {
       this.ipInput.readOnly = false;
       if (this.ipInput.value === DEFAULT_AP_IP && mode === 'STA-L') {
         this.ipInput.value = '';
-        this.ipInput.placeholder = 'Robot IP on local network';
+        this.ipInput.placeholder = t('Robot IP on local network');
       }
     }
   }
@@ -265,7 +266,7 @@ export class ConnectionPanel {
   }
 
   private populateRobotSelect(): void {
-    this.robotSelect.innerHTML = '<option value="">-- Select robot --</option>';
+    this.robotSelect.innerHTML = `<option value="">${t('-- Select robot --')}</option>`;
     for (const d of this.devices) {
       const opt = document.createElement('option');
       opt.value = d.sn;
@@ -283,12 +284,12 @@ export class ConnectionPanel {
 
     if (mode === 'STA-T') {
       if (!cloudApi.isLoggedIn) {
-        this.setStatus('Login required — open Account Manager', 'error');
+        this.setStatus(t('Login required — open Account Manager'), 'error');
         return;
       }
       const sn = this.selectedSn || this.robotSelect.value || (this.devices.length === 1 ? this.devices[0].sn : '');
       if (!sn) {
-        this.setStatus('Please select a robot', 'error');
+        this.setStatus(t('Please select a robot'), 'error');
         return;
       }
       this.onConnect({
@@ -333,7 +334,7 @@ export class ConnectionPanel {
   private async handleScan(): Promise<void> {
     this.scanBtn.disabled = true;
     this.scanBtn.textContent = '...';
-    this.setStatus('Scanning network...', 'info');
+    this.setStatus(t('Scanning network...'), 'info');
     this.renderScanResults([]);  // clear stale list
 
     // Build the SN target set: bound-device SNs + the user's typed SN.
@@ -363,7 +364,7 @@ export class ConnectionPanel {
       }
       const results = Array.from(seen.values());
       if (results.length === 0) {
-        this.setStatus('No robots found on network', 'error');
+        this.setStatus(t('No robots found on network'), 'error');
         return;
       }
       // Single hit: populate IP + SN, no list needed.
@@ -375,19 +376,19 @@ export class ConnectionPanel {
           this.modeSelect.value = 'STA-L';
           this.updateVisibility();
         }
-        this.setStatus(`Found robot at ${only.ip} (SN: ${only.sn || 'unknown'})`, 'success');
+        this.setStatus(t('Found robot at {0} (SN: {1})').replace('{0}', only.ip).replace('{1}', only.sn || 'unknown'), 'success');
         return;
       }
       // Multiple hits: show the list and let the user click one.
       this.modeSelect.value = 'STA-L';
       this.updateVisibility();
-      this.setStatus(`Found ${results.length} robots — pick one`, 'success');
+      this.setStatus(t('Found {0} robots — pick one').replace('{0}', String(results.length)), 'success');
       this.renderScanResults(results);
     } catch (err) {
-      this.setStatus('Scan failed: ' + (err instanceof Error ? err.message : 'unknown'), 'error');
+      this.setStatus(t('Scan failed: {0}').replace('{0}', err instanceof Error ? err.message : 'unknown'), 'error');
     } finally {
       this.scanBtn.disabled = false;
-      this.scanBtn.textContent = 'Scan';
+      this.scanBtn.textContent = t('Scan');
     }
   }
 
@@ -411,7 +412,7 @@ export class ConnectionPanel {
       row.addEventListener('click', () => {
         this.ipInput.value = r.ip;
         this.setSnInputAndPersist(r.sn || '');
-        this.setStatus(`Selected ${r.ip} (SN: ${r.sn || 'unknown'})`, 'success');
+        this.setStatus(t('Selected {0} (SN: {1})').replace('{0}', r.ip).replace('{1}', r.sn || 'unknown'), 'success');
         this.renderScanResults([]);
       });
       slot.appendChild(row);
@@ -436,11 +437,11 @@ export class ConnectionPanel {
 
   setConnecting(connecting: boolean): void {
     this.connectBtn.disabled = connecting;
-    this.connectBtn.textContent = connecting ? 'Connecting...' : 'Connect';
+    this.connectBtn.textContent = connecting ? t('Connecting...') : t('Connect');
   }
 
   setConnected(connected: boolean): void {
-    this.connectBtn.textContent = connected ? 'Disconnect' : 'Connect';
+    this.connectBtn.textContent = connected ? t('Disconnect') : t('Connect');
     this.connectBtn.disabled = false;
   }
 }

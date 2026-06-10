@@ -4,6 +4,7 @@
  * dismisses on outside-click or when the active set becomes empty.
  */
 
+import { t } from '../../i18n/index.js';
 import type { ErrorStore } from '../../protocol/error-store';
 import type { DecodedError } from '../../protocol/errors-catalog';
 
@@ -34,7 +35,7 @@ export class ErrorsPopover {
       'font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;' +
       'color:#FF6B6B;display:flex;justify-content:space-between;align-items:center;';
     header.innerHTML = `
-      <span>Active errors</span>
+      <span>${t('Active errors')}</span>
       <span class="errors-popover-count" style="color:#888;font-weight:600;font-size:10px;">0</span>
     `;
     this.container.appendChild(header);
@@ -154,14 +155,14 @@ export class ErrorsPopover {
 
   private fmtRel(ts: number): string {
     const diff = Date.now() - ts * 1000;
-    if (diff < 0) return 'just now';
+    if (diff < 0) return t('just now');
     const sec = Math.floor(diff / 1000);
-    if (sec < 60) return `${sec}s ago`;
+    if (sec < 60) return t('{0}s ago').replace('{0}', String(sec));
     const min = Math.floor(sec / 60);
-    if (min < 60) return `${min}m ago`;
+    if (min < 60) return t('{0}m ago').replace('{0}', String(min));
     const hr = Math.floor(min / 60);
-    if (hr < 24) return `${hr}h ago`;
-    return `${Math.floor(hr / 24)}d ago`;
+    if (hr < 24) return t('{0}h ago').replace('{0}', String(hr));
+    return t('{0}d ago').replace('{0}', String(Math.floor(hr / 24)));
   }
 
   private fmtAbs(ts: number): string {

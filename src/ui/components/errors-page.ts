@@ -9,6 +9,7 @@
  * faults at once) cluster together.
  */
 
+import { t } from '../../i18n/index.js';
 import type { ErrorStore } from '../../protocol/error-store';
 import type { DecodedError } from '../../protocol/errors-catalog';
 
@@ -34,7 +35,7 @@ export class ErrorsPage {
     header.appendChild(backBtn);
 
     const title = document.createElement('h2');
-    title.textContent = 'Errors';
+    title.textContent = t('Errors');
     header.appendChild(title);
 
     this.badgeEl = document.createElement('span');
@@ -49,7 +50,7 @@ export class ErrorsPage {
 
     this.emptyEl = document.createElement('div');
     this.emptyEl.className = 'errors-empty';
-    this.emptyEl.textContent = 'No active errors.';
+    this.emptyEl.textContent = t('No active errors.');
     content.appendChild(this.emptyEl);
 
     this.listEl = document.createElement('div');
@@ -66,7 +67,7 @@ export class ErrorsPage {
   }
 
   private render(errors: DecodedError[]): void {
-    this.badgeEl.textContent = `${errors.length} active`;
+    this.badgeEl.textContent = t('{0} active').replace('{0}', String(errors.length));
     this.badgeEl.style.color = errors.length === 0 ? '#42CF55' : '#FF3D3D';
     this.badgeEl.style.background = errors.length === 0
       ? 'rgba(66, 207, 85, 0.10)'
@@ -139,15 +140,15 @@ export class ErrorsPage {
   private fmtRel(ts: number): string {
     const ms = ts * 1000;
     const diff = Date.now() - ms;
-    if (diff < 0) return 'just now';
+    if (diff < 0) return t('just now');
     const sec = Math.floor(diff / 1000);
-    if (sec < 60) return `${sec}s ago`;
+    if (sec < 60) return t('{0}s ago').replace('{0}', String(sec));
     const min = Math.floor(sec / 60);
-    if (min < 60) return `${min}m ago`;
+    if (min < 60) return t('{0}m ago').replace('{0}', String(min));
     const hr = Math.floor(min / 60);
-    if (hr < 24) return `${hr}h ago`;
+    if (hr < 24) return t('{0}h ago').replace('{0}', String(hr));
     const day = Math.floor(hr / 24);
-    return `${day}d ago`;
+    return t('{0}d ago').replace('{0}', String(day));
   }
 
   private fmtAbs(ts: number): string {

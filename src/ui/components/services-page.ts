@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.js';
+
 export interface ServiceEntry {
   name: string;
   status: number;   // raw: 0 = running, 1 = stopped (inverted from what you'd expect)
@@ -52,7 +54,7 @@ export class ServicesPage {
     backBtn.addEventListener('click', onBack);
     header.appendChild(backBtn);
     const title = document.createElement('h2');
-    title.textContent = 'Services';
+    title.textContent = t('Services');
     header.appendChild(title);
     this.badgeEl = document.createElement('span');
     this.badgeEl.className = 'page-header-badge';
@@ -61,7 +63,7 @@ export class ServicesPage {
 
     this.loadingEl = document.createElement('div');
     this.loadingEl.className = 'services-loading';
-    this.loadingEl.textContent = 'Waiting for service data...';
+    this.loadingEl.textContent = t('Waiting for service data...');
     this.container.appendChild(this.loadingEl);
 
     this.listEl = document.createElement('div');
@@ -90,7 +92,7 @@ export class ServicesPage {
     // Update badge
     if (services.length > 0) {
       const running = services.filter((s) => s.status === 0).length;
-      this.badgeEl.textContent = `${running}/${services.length} running`;
+      this.badgeEl.textContent = t('{0}/{1} running').replace('{0}', String(running)).replace('{1}', String(services.length));
     }
 
     // Clear pending toggles ONLY when the status actually changed
@@ -192,7 +194,7 @@ export class ServicesPage {
       els.dot.className = `svc-status-dot ${running ? 'svc-status-running' : 'svc-status-stopped'}`;
 
       // Status text
-      els.statusSpan.textContent = running ? 'Running' : 'Stopped';
+      els.statusSpan.textContent = running ? t('Running') : t('Stopped');
       els.statusSpan.className = running ? 'svc-status-running' : 'svc-status-stopped';
 
       // Version
@@ -200,11 +202,11 @@ export class ServicesPage {
 
       // Button
       if (isPending) {
-        els.btn.textContent = 'Wait...';
+        els.btn.textContent = t('Wait...');
         els.btn.className = 'svc-toggle svc-btn-waiting';
         els.btn.disabled = true;
       } else {
-        els.btn.textContent = running ? 'Stop' : 'Start';
+        els.btn.textContent = running ? t('Stop') : t('Start');
         els.btn.className = `svc-toggle ${running ? 'svc-btn-stop' : 'svc-btn-start'}`;
         els.btn.disabled = false;
       }
@@ -238,7 +240,7 @@ export class ServicesPage {
       if (existing) existing.remove();
       const err = document.createElement('div');
       err.className = 'svc-error';
-      err.textContent = 'Protected — cannot toggle';
+      err.textContent = t('Protected — cannot toggle');
       els.row.appendChild(err);
       setTimeout(() => err.remove(), 3000);
     }

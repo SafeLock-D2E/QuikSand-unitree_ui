@@ -24,6 +24,9 @@ export class PipCamera {
   // View swap callback
   private onTap: (() => void) | null = null;
 
+  // Resize observer for responsive noise canvas
+  private resizeObserver: ResizeObserver | null = null;
+
   constructor(parent: HTMLElement) {
     this.container = document.createElement('div');
     this.container.className = 'pip-camera';
@@ -34,11 +37,13 @@ export class PipCamera {
     this.videoEl.muted = true;
     this.container.appendChild(this.videoEl);
 
-    // White noise canvas (shown when no video)
+    // White noise canvas (shown when no video). Initial size is set
+    // immediately after the container gets its first layout, then
+    // kept in sync via ResizeObserver.
     this.noiseCanvas = document.createElement('canvas');
     this.noiseCanvas.className = 'pip-noise';
-    this.noiseCanvas.width = 385;
-    this.noiseCanvas.height = 260;
+    this.noiseCanvas.width = 1;
+    this.noiseCanvas.height = 1;
     this.noiseCtx = this.noiseCanvas.getContext('2d')!;
     this.container.appendChild(this.noiseCanvas);
 
@@ -56,6 +61,20 @@ export class PipCamera {
 
     // Start white noise animation
     this.startNoise();
+
+    // Keep noise canvas dimensions in sync with the responsive container
+    this.resizeObserver = new ResizeObserver(() => this.syncNoiseCanvasSize());
+    this.resizeObserver.observe(this.container);
+  }
+
+  /** Copy the container's rendered size onto the noise canvas so the
+   *  pixel-noise fill always matches the PIP dimensions. */
+  private syncNoiseCanvasSize(): void {
+    const w = this.container.clientWidth;
+    const h = this.container.clientHeight;
+    if (w === 0 || h === 0) return;
+    this.noiseCanvas.width = w;
+    this.noiseCanvas.height = h;
   }
 
   setStream(stream: MediaStream): void {
@@ -229,5 +248,7 @@ export class PipCamera {
   destroy(): void {
     this.stopNoise();
     this.stopMiniCanvasMirror();
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
   }
 }
