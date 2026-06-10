@@ -400,3 +400,15 @@ npm run preview        # 预览构建结果
 ```
 
 构建产物输出到 `dist/` 目录，可直接部署到任意静态文件服务器。
+
+---
+
+## 截图
+
+<p align="center">
+  <img src="1.jpg" width="90%" />
+</p>
+
+<p align="center">
+  <img src="2.jpg" width="90%" />
+</p>
